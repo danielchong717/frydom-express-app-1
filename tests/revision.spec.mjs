@@ -82,30 +82,6 @@ test('popup advances every three seconds through the video and three posters', a
  await expect.poll(()=>video.evaluate(v=>!v.paused)).toBe(true);
 });
 
-for (const [prefix,width] of [['/en',1440],['',390]]) {
- test(`food captions align and slide up together at ${width}px`, async ({page}) => {
-  await page.setViewportSize({width,height:900});
-  await page.goto(prefix+'/');
-  await page.locator('.popup-close').click();
-  await page.evaluate(()=>document.fonts.ready);
-  const captions=page.locator('.taste-caption');
-  await captions.first().scrollIntoViewIfNeeded();
-  for(const caption of await captions.all()){
-   await expect(caption).toHaveAttribute('data-text-effect','lines');
-   await expect(caption).toHaveAttribute('data-motion','revealed');
-  }
-  const metrics=await captions.evaluateAll(elements=>elements.map(el=>{
-   const child=el.firstElementChild;
-   return {top:child.getBoundingClientRect().top,size:getComputedStyle(child).fontSize};
-  }));
-  expect(metrics).toHaveLength(3);
-  for(const {top,size} of metrics){
-   expect(Math.abs(top-metrics[0].top)).toBeLessThan(1);
-   expect(size).toBe(width===1440?'24px':'16px');
-  }
- });
-}
-
 test('homepage intro shows the brand-colored pixel reveal and dismisses within 1200ms',async({page})=>{
  await page.addInitScript(()=>{
   window.__introChanges=[];

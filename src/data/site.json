@@ -8,13 +8,15 @@
         "menu": "/en/menu.html",
         "locations": "/en/stores.html",
         "partner": "/en/franchise.html",
-        "support": "/en/franchise.html#partner-support",
+        "support": "/en/support.html",
         "privacy": "/en/privacy-policy.html",
         "terms": "/en/terms-of-service.html",
         "offers": "/en/offers.html",
         "staff-offer": "/en/staff-offer.html",
         "leg-quarter": "/en/leg-quarter.html",
-        "chicken-bucket": "/en/chicken-bucket.html"
+        "chicken-bucket": "/en/chicken-bucket.html",
+        "catering": "/en/catering.html",
+        "collaborate": "/en/collaborate.html"
       },
       "pages": {
         "home": {
@@ -456,8 +458,8 @@
           "description": "Crispy fish fillet burger + fries + a soft drink.",
           "image": {
             "src": "/assets/menu-1015/crispy-fish-fillet-burger-combo-v3.webp",
-            "width": 800,
-            "height": 540
+            "width": 742,
+            "height": 482
           },
           "labels": [],
           "notes": [],
@@ -677,8 +679,8 @@
           "description": "Single item.",
           "image": {
             "src": "/assets/menu-1015/crispy-fish-fillet-burger-v2.webp",
-            "width": 1000,
-            "height": 712
+            "width": 929,
+            "height": 640
           },
           "labels": [],
           "notes": [],
@@ -2153,13 +2155,15 @@
         "menu": "/menu.html",
         "locations": "/stores.html",
         "partner": "/franchise.html",
-        "support": "/franchise.html#partner-support",
+        "support": "/support.html",
         "privacy": "/privacy-policy.html",
         "terms": "/terms-of-service.html",
         "offers": "/offers.html",
         "staff-offer": "/staff-offer.html",
         "leg-quarter": "/leg-quarter.html",
-        "chicken-bucket": "/chicken-bucket.html"
+        "chicken-bucket": "/chicken-bucket.html",
+        "catering": "/catering.html",
+        "collaborate": "/collaborate.html"
       },
       "pages": {
         "home": {
@@ -2601,8 +2605,8 @@
           "description": "脆皮鱼柳堡 + 薯条 + 汽水。",
           "image": {
             "src": "/assets/menu-1015/crispy-fish-fillet-burger-combo-v3.webp",
-            "width": 800,
-            "height": 540
+            "width": 742,
+            "height": 482
           },
           "labels": [],
           "notes": [],
@@ -2822,8 +2826,8 @@
           "description": "单点。",
           "image": {
             "src": "/assets/menu-1015/crispy-fish-fillet-burger-v2.webp",
-            "width": 1000,
-            "height": 712
+            "width": 929,
+            "height": 640
           },
           "labels": [],
           "notes": [],
@@ -4396,6 +4400,36 @@
       "lang": "en",
       "kind": "chicken-bucket",
       "path": "/en/chicken-bucket.html"
+    },
+    {
+      "lang": "en",
+      "kind": "support",
+      "path": "/en/support.html"
+    },
+    {
+      "lang": "zh",
+      "kind": "support",
+      "path": "/support.html"
+    },
+    {
+      "lang": "en",
+      "kind": "catering",
+      "path": "/en/catering.html"
+    },
+    {
+      "lang": "zh",
+      "kind": "catering",
+      "path": "/catering.html"
+    },
+    {
+      "lang": "en",
+      "kind": "collaborate",
+      "path": "/en/collaborate.html"
+    },
+    {
+      "lang": "zh",
+      "kind": "collaborate",
+      "path": "/collaborate.html"
     }
   ],
   "assets": {
@@ -4836,7 +4870,78 @@
       "name",
       "phone"
     ],
-    "pixelId": "4404293963139526"
+    "pixelId": "4404293963139526",
+    "inquiries": {
+      "catering": {
+        "endpoint": ""
+      },
+      "collaborate": {
+        "endpoint": ""
+      }
+    }
   },
-  "menuPdf": "/assets/menu-1015/menu-1015.pdf"
+  "menuPdf": "/assets/menu-1015/menu-1015.pdf",
+  "ordering": {
+    "pickup": {
+      "en": "Order direct pickup",
+      "zh": "官网自取点餐",
+      "href": "https://pos.chowbus.com/online-ordering/store/Frydom-Express-Brooklyn/23427"
+    },
+    "platforms": [
+      {
+        "id": "uber-eats",
+        "name": "Uber Eats",
+        "href": "https://www.ubereats.com/store/frydom-express-fried-chicken-%E9%A3%9E%E4%B9%90%E7%82%B8%E9%B8%A1-781-61st-street/OLdZQvsVXzWCMBpsf9uctg"
+      },
+      {
+        "id": "doordash",
+        "name": "DoorDash",
+        "href": ""
+      }
+    ]
+  },
+  "collabs": [
+    {
+      "reel": "DUoxIoIjdYY",
+      "poster": "/assets/gallery/DUoxIoIjdYY-fried.webp",
+      "en": "Fresh from the fryer",
+      "zh": "刚出锅的酥脆",
+      "by": ""
+    },
+    {
+      "reel": "DTLYg3NEbfN",
+      "poster": "/assets/gallery/DTLYg3NEbfN.webp",
+      "en": "Burgers or wings?",
+      "zh": "汉堡还是鸡翅？",
+      "by": ""
+    },
+    {
+      "reel": "DeJu3wOuTiv",
+      "poster": "/assets/gallery/DeJu3wOuTiv.webp",
+      "en": "One very good bite",
+      "zh": "这一口，真满足",
+      "by": ""
+    },
+    {
+      "reel": "DUzCyhmjb8J",
+      "poster": "/assets/gallery/DUzCyhmjb8J.webp",
+      "en": "Meet you in Brooklyn",
+      "zh": "布鲁克林见",
+      "by": ""
+    },
+    {
+      "reel": "DVZt0HwkVvE",
+      "poster": "/assets/gallery/DVZt0HwkVvE.webp",
+      "en": "Pass the chicken",
+      "zh": "炸鸡一起分享",
+      "by": ""
+    },
+    {
+      "reel": "DRezXP7DrXY",
+      "poster": "/assets/gallery/DRezXP7DrXY.webp",
+      "en": "A little Frydom discovery",
+      "zh": "发现 Frydom 的好滋味",
+      "by": ""
+    }
+  ]
 }

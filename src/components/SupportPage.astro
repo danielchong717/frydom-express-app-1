@@ -1,0 +1,20 @@
+---
+/* Partner Support as its own page (it used to sit at the bottom of the franchise page). */
+import Support from './Support.astro';
+import PageWaveBand from './PageWaveBand.astro';
+import {locale,t,url,type Language} from '../lib/site';
+const {lang}=Astro.props as {lang:Language};
+const content=locale(lang).support;
+---
+<section class="page-hero-pop" id="content">
+  <div class="wrap page-hero-pop-inner page-hero-pop-text">
+    <div>
+      <span class="home-kicker">{t(lang,'For Frydom Express partners','面向 Frydom Express 合作伙伴')}</span>
+      <h1>{t(lang,'Partner Support','总部支持')}</h1>
+      <p>{content.intro}</p>
+      <a class="order-btn order-pickup" href={url(lang,'partner')}><span>{t(lang,'Become a partner','加盟合作')}</span><b aria-hidden="true">→</b></a>
+    </div>
+  </div>
+  <div class="home-checker" aria-hidden="true"></div>
+</section>
+<PageWaveBand tone="yellow"><Support lang={lang}/></PageWaveBand>

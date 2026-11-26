@@ -36,7 +36,7 @@ function initializeMotion() {
   },{threshold:.08,rootMargin:'0px 0px -5% 0px'});
   const selector = '.item-body,h1,h2,h3,h4,p,li,dl,.eyebrow,.offer-art,.item-photo,.editorial-photo,.location-detail-photo,.support-detail-image';
   document.querySelectorAll<HTMLElement>(`main :is(${selector})`).forEach(target => {
-    if (target.hasAttribute('data-pop-heading') || target.dataset.motion === 'revealed' || target.closest('form,nav,aside,[aria-hidden="true"],.hero-copy,.taste-story') || target.parentElement?.closest(selector)) return;
+    if (target.hasAttribute('data-pop-heading') || target.dataset.motion === 'revealed' || target.closest('form,nav,aside,dialog,[aria-hidden="true"],.hero-copy,.taste-story') || target.parentElement?.closest(selector)) return;
     target.dataset.motion = 'pending';
     textObserver!.observe(target);
   });

@@ -63,17 +63,19 @@ for(const route of data.routes)test(`no JavaScript ${route.path}`,async({browser
     if(route.kind==='locations')for(const location of data.locales[route.lang].locations)await expect(page.locator('#'+location.id+' address')).toContainText(location.address.streetAddress);
   }finally{await context.close();}
 });
-test('homepage responsive image and direct ordering',async({page})=>{
+test('homepage hero image and ordering buttons',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/en/');
   await page.locator('.popup-close').click();
-  await page.locator('.hero-food').evaluate(image=>image.decode());expect(await page.locator('.hero-food').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
-  await page.locator('.mobile-customer-actions summary').click();await expect(page.locator('.mobile-customer-actions .order-platforms a')).toHaveCount(2);
-  await expect(page.locator('.hero-actions a.button-outline')).toHaveAttribute('href','/en/menu.html');
+  await page.locator('.hero-main').evaluate(image=>image.decode());expect(await page.locator('.hero-main').evaluate(image=>image.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('.home-order .order-pickup')).toHaveAttribute('href',/pos\.chowbus\.com/);
+  await expect(page.locator('.home-order .order-uber-eats')).toHaveAttribute('href',/ubereats\.com\/store\/frydom-express/);
+  await expect(page.locator('.home-order .order-catering')).toHaveAttribute('href','/en/catering.html#catering-form');
+  await expect(page.locator('.home-hero-links a').first()).toHaveAttribute('href','/en/menu.html');
 });
 test('reduced motion and blocked animation script preserve content',async({browser})=>{
   const context=await browser.newContext({reducedMotion:'reduce',viewport:{width:390,height:844}});const page=await context.newPage();
   try{
-    await page.goto((process.env.FRYDOM_TEST_URL||'http://127.0.0.1:4321')+'/en/');await expect(page.locator('.hero-actions')).toBeVisible();
+    await page.goto((process.env.FRYDOM_TEST_URL||'http://127.0.0.1:4321')+'/en/');await expect(page.locator('.home-order')).toBeVisible();
     await page.route('**/_astro/*.js',route=>route.abort());await page.goto((process.env.FRYDOM_TEST_URL||'http://127.0.0.1:4321')+'/en/menu.html');await expect(page.locator('article[data-item-id]')).toHaveCount(data.locales.en.menu.length);await expect(page.locator('h1')).toBeVisible();
   }finally{await context.close();}
 });

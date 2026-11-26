@@ -1,0 +1,33 @@
+---
+/* Collaborate page: who we work with, past creator clips, and the collab request form. */
+import CollabGallery from './CollabGallery.astro';
+import InquiryForm from './InquiryForm.astro';
+import {t,type Language} from '../lib/site';
+const {lang}=Astro.props as {lang:Language};
+const kinds=[
+  [t(lang,'Creators & food bloggers','达人与美食博主'),t(lang,'Tastings, reels, reviews and first looks at new items.','试吃、短视频、测评与新品抢先体验。')],
+  [t(lang,'Brands','品牌'),t(lang,'Co-branded promos, giveaways and limited-time pairings.','联名推广、抽奖活动与限定搭配。')],
+  [t(lang,'Community & events','社区与活动'),t(lang,'School, club and neighborhood events in and around Sunset Park.','日落公园周边的学校、社团与社区活动。')],
+];
+---
+<section class="page-hero-pop" id="content">
+  <div class="wrap page-hero-pop-inner">
+    <div>
+      <span class="home-kicker">{t(lang,'Collaborate','品牌合作')}</span>
+      <h1>{t(lang,'Let’s make something crispy together','一起做点酥脆的事')}</h1>
+      <p>{t(lang,'Frydom Express works with creators, food bloggers, brands and local groups. Tell us about you and your idea — we read every request.','Frydom Express 欢迎达人、美食博主、品牌与社区团体合作。告诉我们你是谁、你的想法，每一份申请我们都会认真看。')}</p>
+      <a class="order-btn order-pickup" href="#collaborate-form"><span>{t(lang,'Request a collab','申请合作')}</span><b aria-hidden="true">↓</b></a>
+    </div>
+    <img src="/assets/offers/happy-mascot.webp" width="720" height="900" alt={t(lang,'Frydom Express chicken mascot giving a thumbs up','Frydom Express 小鸡吉祥物点赞')} decoding="async"/>
+  </div>
+  <div class="home-checker" aria-hidden="true"></div>
+</section>
+<section class="wrap collab-kinds" aria-labelledby="kinds-title">
+  <h2 id="kinds-title">{t(lang,'Who we collaborate with','合作对象')}</h2>
+  <ol>{kinds.map(([h,p],i)=><li><span class="step-no">{i+1}</span><h3>{h}</h3><p>{p}</p></li>)}</ol>
+</section>
+<CollabGallery lang={lang} ctaHref="#collaborate-form"/>
+<section class="wrap form-band" aria-labelledby="collab-form-title">
+  <div class="form-band-intro"><h2 id="collab-form-title">{t(lang,'Collab request','合作申请')}</h2><p>{t(lang,'Fields marked * are required. Links to your past work help us reply faster.','带 * 为必填。附上过往作品链接，我们能更快回复。')}</p></div>
+  <InquiryForm lang={lang} type="collaborate"/>
+</section>

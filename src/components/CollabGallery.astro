@@ -1,0 +1,45 @@
+---
+/* Creator and brand clips (site.json collabs), shown as printed photo cards, plus the collab call to action.
+   Clips play muted on hover or focus; each card opens the original Instagram reel. */
+import {data,t,url,type Language} from '../lib/site';
+const {lang,heading='h2',ctaHref}=Astro.props as {lang:Language,heading?:'h1'|'h2',ctaHref?:string};
+const Heading=heading;
+const clips=data.collabs as {reel:string,poster:string,en:string,zh:string,by:string}[];
+const cta=ctaHref||url(lang,'collaborate');
+---
+<section class="collab-band" id="collabs" aria-labelledby="collabs-title">
+  <div class="wrap">
+    <div class="collab-head">
+      <div>
+        <span class="home-kicker">{t(lang,'Collabs & creators','达人与品牌合作')}</span>
+        <Heading id="collabs-title">{t(lang,'Made with people we love','和喜欢我们的人一起创作')}</Heading>
+        <p>{t(lang,'Creators and brands who filmed, tasted and shared Frydom Express. Want to be next?','这些达人和品牌来店拍摄、试吃并分享了 Frydom Express。下一个会是你吗？')}</p>
+      </div>
+      <a class="order-btn order-collab" href={cta}><span>{t(lang,'Request a collab','申请合作')}</span><b aria-hidden="true">→</b></a>
+    </div>
+    <div class="collab-grid">
+      {clips.map((c,i)=><a class="collab-card" href={'https://www.instagram.com/reel/'+c.reel+'/'} target="_blank" rel="noopener noreferrer" style={'--tilt:'+[-2,1.5,-1,2,-1.5,1][i%6]+'deg'}
+        aria-label={t(lang,'Watch on Instagram: '+c.en,'在 Instagram 观看：'+c.zh)}>
+        <span class="collab-film">
+          <img src={c.poster} width="540" height="960" alt="" loading="lazy" decoding="async"/>
+          <video muted loop playsinline preload="none" poster={c.poster} width="540" height="960" aria-hidden="true" tabindex="-1"><source src={'/assets/gallery/'+c.reel+'.mp4'} type="video/mp4"/></video>
+          <span class="collab-play" aria-hidden="true">▶</span>
+        </span>
+        <span class="collab-caption"><b>{lang==='en'?c.en:c.zh}</b><small>{c.by||'Instagram'} ↗</small></span>
+      </a>)}
+      <a class="collab-card collab-cta" href={cta}>
+        <span class="collab-cta-inner"><b>{t(lang,'Your brand here?','下一个合作伙伴？')}</b><span>{t(lang,'Creators, food bloggers and brands — send us your idea.','达人、美食博主、品牌，都欢迎来聊。')}</span><span class="collab-cta-go">{t(lang,'Request a collab','申请合作')} →</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+<script>
+  for (const card of document.querySelectorAll<HTMLElement>('.collab-card')) {
+    const video = card.querySelector('video');
+    if (!video || matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    const play = () => { video.muted = true; video.play().then(() => card.classList.add('is-playing')).catch(() => {}); };
+    const stop = () => { video.pause(); card.classList.remove('is-playing'); };
+    card.addEventListener('pointerenter', play); card.addEventListener('focus', play);
+    card.addEventListener('pointerleave', stop); card.addEventListener('blur', stop);
+  }
+</script>

@@ -5,26 +5,74 @@ import BreakableText from './BreakableText.astro';
 import {data,locale,t,type Language} from '../lib/site';
 const {lang}=Astro.props as {lang:Language};
 const content=locale(lang);
+/* The other language, for the bilingual lines the printed menu carries under every name. */
+const otherLang:Language=lang==='en'?'zh':'en';
+const other=locale(otherLang);
+const altOf=(id:string)=>other.menu.find((m:any)=>m.id===id);
 
-/* The menu reads loudest to quietest: combos, fried chicken, burgers/wraps/wings,
-   nuggets and sides, then drinks. Each tier gets its own card style and scale. */
+/* The menu page follows the printed 1015 menu (public/assets/menu-1015/menu-1015.pdf):
+   three columns on wide screens —
+     left    Original Recipe Fried Chicken, Golden and Korean combos, on cream → salmon
+     middle  Crispy Chicken Burger value combos, the Angus combo, the other combos, à la carte
+     right   wings and boneless (two featured flavours, shared size prices, four smaller),
+             sauces and the drink upgrade, then EXTRAS and DRINKS panels
+   stacking into one column, in the same reading order, on phones. */
 const FRIED_ID='original-recipe-fried-chicken';
 const category=(id:string)=>content.categories.find((c:any)=>c.id===id);
 const itemsIn=(id:string)=>content.menu.filter((item:any)=>item.sectionId===id&&item.id!==FRIED_ID);
-const fried=content.menu.find((item:any)=>item.id===FRIED_ID);
+const byId=(id:string)=>content.menu.find((item:any)=>item.id===id);
+const fried=byId(FRIED_ID);
 const friedSection={id:'fried-chicken',name:t(lang,'Fried Chicken','炸鸡'),description:t(lang,'Freshly fried to order, hot and juicy.','现点现炸，外酥里嫩。')};
 
-const mealIds=['special-combos','combos'];
-const standardIds=['burgers-wraps','wings'];
-const rowIds=['boneless-nuggets','sides-drinks'];
-const miniIds=['drinks'];
-const known=[...mealIds,...standardIds,...rowIds,...miniIds];
-/* Any category added to the data later still renders, as a standard section. */
-const extraIds=content.categories.map((c:any)=>c.id).filter((id:string)=>!known.includes(id));
-const sections=(ids:string[])=>ids.map(category).filter(Boolean);
+const signature=category('special-combos'), combos=category('combos'), alaCarte=category('burgers-wraps');
+const wings=category('wings'), boneless=category('boneless-nuggets'), sides=category('sides-drinks'), drinks=category('drinks');
+const knownIds=['special-combos','combos','burgers-wraps','wings','boneless-nuggets','sides-drinks','drinks'];
+const extraCategories=content.categories.filter((c:any)=>!knownIds.includes(c.id));
 
-const navOrder=[...sections(mealIds),...(fried?[friedSection]:[]),...sections([...standardIds,...extraIds]),...sections(rowIds),...sections(miniIds)];
+/* Left column: the two combos printed on the salmon panel. Middle: the burger value combos. */
+const featureIds=['golden-chicken-combo','korean-fried-chicken-combo'];
+const signatureItems=signature?itemsIn(signature.id):[];
+const featureItems=signatureItems.filter((i:any)=>featureIds.includes(i.id));
+const valueItems=signatureItems.filter((i:any)=>!featureIds.includes(i.id));
+
+/* Combos carry the printed "ONLY BURGER 单点 $x" bubble: the à la carte price of the main item. */
+const singleFor:Record<string,{id:string,en:string}>={
+  'angus-beef-cheeseburger-combo':{id:'angus-beef-cheeseburger',en:'Only burger'},
+  'crispy-chicken-burger-combo':{id:'crispy-chicken-burger',en:'Only burger'},
+  'crispy-fish-fillet-burger-combo':{id:'crispy-fish-fillet-burger',en:'Only burger'},
+  'chicken-wrap-combo':{id:'chicken-wrap',en:'Only chicken wrap'},
+  'wings-combo':{id:'fried-wings-6-pcs',en:'Only chicken wings'}
+};
+const bubbleFor=(id:string)=>{const s=singleFor[id];const single=s&&byId(s.id);if(!single)return undefined;
+  return lang==='en'?{label:s.en,sub:'单点',price:single.variants[0].price}:{label:'单点',price:single.variants[0].price};};
+const comboItems=combos?itemsIn(combos.id):[];
+const [angusCombo,...otherCombos]=comboItems;
+
+/* Wings and boneless: the printed menu features two flavours large, then one shared size price. */
+const bestSellers=['sweet-plum-wings','snow-cheese-wings','sweet-plum-boneless-chicken','snow-cheese-boneless-chicken'];
+const flavourGroup=(c:any)=>{
+  const items=itemsIn(c.id);
+  const hero=items.filter((i:any)=>bestSellers.includes(i.id));
+  const minis=items.filter((i:any)=>!bestSellers.includes(i.id));
+  const first=items[0]?.variants||[];
+  const same=items.every((i:any)=>JSON.stringify(i.variants.map((v:any)=>[v.id,v.price]))===JSON.stringify(first.map((v:any)=>[v.id,v.price])));
+  const otherFirst=altOf(items[0]?.id)?.variants||[];
+  const prices=same?first.map((v:any,k:number)=>({label:v.label,alt:otherFirst[k]?.label,price:v.price})):[];
+  return {c,hero,minis,prices};
+};
+const flavourGroups=[wings,boneless].filter(Boolean).map(flavourGroup);
+
+const sauces=[
+  {id:'snow-cheese',en:'Snow Cheese',zh:'雪花芝士'},{id:'amber',en:'Amber',zh:'琥珀'},{id:'cumin',en:'Cumin',zh:'孜然'},
+  {id:'sweet-chili',en:'Sweet Chili',zh:'甜辣'},{id:'honey-mustard',en:'Honey Mustard',zh:'蜂蜜芥末'}
+];
+
+const navOrder=[...(fried?[friedSection]:[]),...[signature,combos,alaCarte,wings,boneless,...extraCategories,sides,drinks].filter(Boolean)];
+const store=content.locations[0];
+const [drinkNote,friedNote,...otherNotes]=content.menuFootnotes as string[];
 const backLabel=t(lang,'Back to menu categories','返回菜单分类');
+const altName=(id:string)=>altOf(id)?.name;
+const altDesc=(id:string)=>altOf(id)?.description;
 ---
 <section class="page-intro menu-cover" id="menu">
   <img class="menu-cover-photo" src="/assets/food-closeups/real-chicken-fryer.webp" srcset="/assets/food-closeups/real-chicken-fryer-768.webp 768w, /assets/food-closeups/real-chicken-fryer.webp 1536w" sizes="100vw" width="1536" height="1024" alt={t(lang,'Fried chicken lifted out of the fryer basket','刚出锅的炸鸡')} fetchpriority="high" decoding="async"/>
@@ -34,7 +82,6 @@ const backLabel=t(lang,'Back to menu categories','返回菜单分类');
 </section>
 <div class="menu-summary wrap">
   <div class="intro-bottom"><p>{t(lang,'Golden fried chicken, signature combos and your favorite flavors. Explore singles, meals, sides and drinks.','金黄炸鸡、特色套餐与人气风味。单点、套餐、小食和饮料，在这里找到你的好滋味。')}</p></div>
-  <a class="text-link menu-pdf" href={data.menuPdf} target="_blank" rel="noopener noreferrer">{t(lang,'View the original menu (PDF)','查看原版菜单（PDF）')} <span aria-hidden="true">↗</span></a>
 </div>
 <div class="campaign-callout menu-offer-wave">
   <svg viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -43,52 +90,81 @@ const backLabel=t(lang,'Back to menu categories','返回菜单分类');
   <p>{t(lang,'Discover our latest offers and group meal benefits.','发现近期活动与团餐福利。')}</p>
 </div>
 <nav class="category-nav" aria-label={t(lang,'Menu categories','菜单分类')}><div class="wrap">{navOrder.map((c:any)=><a href={'#'+c.id}>{c.name}</a>)}</div></nav>
-<div class="menu-board" id="content">
 
-  <div class="menu-tier menu-tier-meals">
-    <div class="wrap">
-      {sections(mealIds).map((c:any)=><section class="menu-section" id={c.id} aria-labelledby={c.id+'-title'}>
-        <div class="menu-section-heading"><div><h2 id={c.id+'-title'}><span class="title-highlight">{c.name}</span></h2><p>{c.description}</p></div><a href="#menu" class="section-top" aria-label={backLabel}>↑</a></div>
-        <div class="tier-grid tier-grid-meal">{itemsIn(c.id).map((item:any)=><MenuProductCard item={item} lang={lang} tier="meal"/>)}</div>
-      </section>)}
+<div class="menu-board menu-sheet" id="content">
+  <div class="sheet">
+
+    <!-- Left column: cream → salmon, as printed -->
+    <div class="sheet-col sheet-col-a">
+      {fried&&<section class="menu-section sheet-fried" id={friedSection.id} aria-labelledby="fried-chicken-title">
+        <div class="menu-section-heading"><div><h2 id="fried-chicken-title">{friedSection.name}</h2><p>{friedSection.description}</p></div><a href="#menu" class="section-top" aria-label={backLabel}>↑</a></div>
+        <MenuProductCard item={fried} lang={lang} tier="fried" alt={altName(fried.id)} badge="must"/>
+      </section>}
+      <div class="checker checker-pink" aria-hidden="true"></div>
+      {signature&&<section class="menu-section sheet-features" id={signature.id} aria-labelledby={signature.id+'-title'}>
+        <div class="menu-section-heading"><div><h2 id={signature.id+'-title'}>{signature.name}</h2><p>{signature.description}</p></div><a href="#menu" class="section-top" aria-label={backLabel}>↑</a></div>
+        {featureItems.map((item:any)=><MenuProductCard item={item} lang={lang} tier="feature" alt={altName(item.id)} altDescription={altDesc(item.id)}/>)}
+      </section>}
+      {friedNote&&<p class="sheet-note">{friedNote} <span aria-hidden="true" class="sheet-note-icons">✦</span></p>}
     </div>
-  </div>
 
-  {fried&&<div class="menu-tier menu-tier-spotlight">
-    <section class="menu-section wrap" id={friedSection.id} aria-labelledby="fried-chicken-title">
-      <div class="menu-section-heading"><div><h2 id="fried-chicken-title"><span class="title-highlight">{friedSection.name}</span></h2><p>{friedSection.description}</p></div><a href="#menu" class="section-top" aria-label={backLabel}>↑</a></div>
-      <MenuProductCard item={fried} lang={lang} tier="spotlight"/>
-    </section>
-  </div>}
-
-  <div class="menu-tier menu-tier-standard">
-    <div class="wrap">
-      {sections([...standardIds,...extraIds]).map((c:any)=><section class="menu-section" id={c.id} aria-labelledby={c.id+'-title'}>
-        <div class="menu-section-heading"><div><h2 id={c.id+'-title'}><span class="title-highlight">{c.name}</span></h2><p>{c.description}</p></div><a href="#menu" class="section-top" aria-label={backLabel}>↑</a></div>
-        <div class="tier-grid tier-grid-standard">{itemsIn(c.id).map((item:any)=><MenuProductCard item={item} lang={lang} tier="standard"/>)}</div>
-      </section>)}
+    <!-- Middle column: white -->
+    <div class="sheet-col sheet-col-b">
+      {valueItems.length>0&&<div class="sheet-value">
+        <p class="sheet-title" aria-hidden="true">{t(lang,'Crispy Chicken Burger Value Combo','香脆鸡腿堡超值套餐')}</p>
+        <p class="sheet-tab" lang={lang==='en'?'zh-Hans':'en'} aria-hidden="true">{t(lang,'香脆鸡腿堡超值套餐','Crispy Chicken Burger Value Combo')}</p>
+        {valueItems.map((item:any)=><MenuProductCard item={item} lang={lang} tier="value" alt={altName(item.id)} altDescription={altDesc(item.id)}/>)}
+      </div>}
+      <div class="checker checker-pink" aria-hidden="true"></div>
+      {combos&&<section class="menu-section sheet-combos" id={combos.id} aria-labelledby={combos.id+'-title'}>
+        <div class="menu-section-heading"><div><h2 id={combos.id+'-title'}>{combos.name}</h2><p>{combos.description}</p></div><a href="#menu" class="section-top" aria-label={backLabel}>↑</a></div>
+        {angusCombo&&<MenuProductCard item={angusCombo} lang={lang} tier="angus" alt={altName(angusCombo.id)} altDescription={altDesc(angusCombo.id)} bubble={bubbleFor(angusCombo.id)}/>}
+        <div class="sheet-combo-grid">{otherCombos.map((item:any)=><MenuProductCard item={item} lang={lang} tier="combo" alt={altName(item.id)} altDescription={altDesc(item.id)} bubble={bubbleFor(item.id)}/>)}</div>
+      </section>}
+      {alaCarte&&<section class="menu-section sheet-singles" id={alaCarte.id} aria-labelledby={alaCarte.id+'-title'}>
+        <div class="menu-section-heading"><div><h2 id={alaCarte.id+'-title'}>{alaCarte.name}</h2><p>{alaCarte.description}</p></div><a href="#menu" class="section-top" aria-label={backLabel}>↑</a></div>
+        <div class="sheet-single-list">{itemsIn(alaCarte.id).map((item:any)=><MenuProductCard item={item} lang={lang} tier="single" alt={altName(item.id)}/>)}</div>
+      </section>}
     </div>
-  </div>
 
-  <div class="menu-tier menu-tier-rows">
-    <div class="wrap tier-columns">
-      {sections(rowIds).map((c:any)=><section class="menu-section" id={c.id} aria-labelledby={c.id+'-title'}>
-        <div class="menu-section-heading"><div><h2 id={c.id+'-title'}><span class="title-highlight">{c.name}</span></h2><p>{c.description}</p></div><a href="#menu" class="section-top" aria-label={backLabel}>↑</a></div>
-        <div class="tier-list">{itemsIn(c.id).map((item:any)=><MenuProductCard item={item} lang={lang} tier="row"/>)}</div>
+    <!-- Right column: wings and boneless, then sauces, extras and drinks -->
+    <div class="sheet-col sheet-col-c">
+      {flavourGroups.map(({c,hero,minis,prices}:any,k:number)=><section class="menu-section sheet-flavours" id={c.id} aria-labelledby={c.id+'-title'}>
+        <div class="menu-section-heading"><div><h2 id={c.id+'-title'}>{c.name}</h2><p>{c.description}</p></div><a href="#menu" class="section-top" aria-label={backLabel}>↑</a></div>
+        <div class="sheet-heroes">{hero.map((item:any)=><MenuProductCard item={item} lang={lang} tier="hero" alt={altName(item.id)} badge="best"/>)}</div>
+        {prices.length>0&&<div class="size-bar" aria-hidden="true">
+          {prices.map((p:any,i:number)=><>{i>0&&<span class="size-slash">/</span>}<span class="size-price"><small>{p.label}{p.alt&&'/'+p.alt}</small><strong>${p.price.toFixed(2)}</strong></span></>)}
+        </div>}
+        <div class="sheet-minis">{minis.map((item:any)=><MenuProductCard item={item} lang={lang} tier="small" alt={altName(item.id)}/>)}</div>
+        {k<flavourGroups.length-1&&<hr class="sheet-rule"/>}
       </section>)}
+      {extraCategories.map((c:any)=><section class="menu-section sheet-singles" id={c.id} aria-labelledby={c.id+'-title'}>
+        <div class="menu-section-heading"><div><h2 id={c.id+'-title'}>{c.name}</h2><p>{c.description}</p></div></div>
+        <div class="sheet-single-list">{itemsIn(c.id).map((item:any)=><MenuProductCard item={item} lang={lang} tier="single" alt={altName(item.id)}/>)}</div>
+      </section>)}
+      <div class="sheet-cream">
+        <ul class="sauce-row" aria-label={t(lang,'Flavors','口味')}>
+          {sauces.map(s=><li><img src={'/assets/menu-1015/sauces/'+s.id+'.webp'} width="160" height="160" alt="" loading="lazy" decoding="async"/><span><b>{lang==='en'?s.en:s.zh}</b><small lang={lang==='en'?'zh-Hans':'en'}>{lang==='en'?s.zh:s.en}</small></span></li>)}
+        </ul>
+        {drinkNote&&<p class="drink-upgrade">{drinkNote}</p>}
+        <div class="sheet-extras-drinks">
+          {sides&&<section class="menu-section sheet-extras" id={sides.id} aria-labelledby={sides.id+'-title'}>
+            <div class="menu-section-heading"><div><h2 id={sides.id+'-title'}>{sides.name}</h2><p>{sides.description}</p></div></div>
+            <div class="sheet-extra-grid">{itemsIn(sides.id).map((item:any)=><MenuProductCard item={item} lang={lang} tier="extra" alt={altName(item.id)}/>)}</div>
+          </section>}
+          {drinks&&<section class="menu-section sheet-drinks" id={drinks.id} aria-labelledby={drinks.id+'-title'}>
+            <div class="menu-section-heading"><div><h2 id={drinks.id+'-title'}>{drinks.name}</h2><p>{drinks.description}</p></div></div>
+            <div class="sheet-drink-grid">{itemsIn(drinks.id).map((item:any)=><MenuProductCard item={item} lang={lang} tier="drink" alt={altName(item.id)}/>)}</div>
+          </section>}
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="menu-tier menu-tier-mini">
-    <div class="wrap">
-      {sections(miniIds).map((c:any)=><section class="menu-section" id={c.id} aria-labelledby={c.id+'-title'}>
-        <div class="menu-section-heading"><div><h2 id={c.id+'-title'}><span class="title-highlight">{c.name}</span></h2><p>{c.description}</p></div></div>
-        <div class="tier-strip">{itemsIn(c.id).map((item:any)=><MenuProductCard item={item} lang={lang} tier="mini"/>)}</div>
-      </section>)}
-    </div>
   </div>
 </div>
-<aside class="menu-footnotes wrap" aria-label={t(lang,'Menu notes','菜单备注')}>
-  {content.menuFootnotes.map((note:string)=><p>{note}</p>)}
-  <p>{t(lang,'For portion sizes and drink add-on conditions,','份量与饮品加购条件，请')} <a href={content.locations[0].phoneHref}>{t(lang,'call the restaurant','致电门店咨询')}</a>{t(lang,'.','。')}</p>
+
+<aside class="menu-footnotes menu-sheet-foot wrap" aria-label={t(lang,'Menu notes','菜单备注')}>
+  {otherNotes.map((note:string)=><p>{note}</p>)}
+  <p>{t(lang,'For portion sizes and drink add-on conditions,','份量与饮品加购条件，请')} <a href={store.phoneHref}>{t(lang,'call the restaurant','致电门店咨询')} ({store.phone})</a>{t(lang,'.','。')}</p>
+  <a class="text-link menu-pdf" href={data.menuPdf} target="_blank" rel="noopener noreferrer">{t(lang,'View the original menu (PDF)','查看原版菜单（PDF）')} <span aria-hidden="true">↗</span></a>
 </aside>

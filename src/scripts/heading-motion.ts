@@ -5,7 +5,8 @@ let heroFoodAnimation:Animation|undefined;
 const canAnimate=()=>!preference.matches&&typeof window.IntersectionObserver==='function'&&Boolean(Element.prototype.animate);
 if(heroFood&&canAnimate())heroFood.dataset.heroFoodMotion='waiting';
 const selector='main h1,main h2,.poster-wordmark,.page-home main :is(h3,p,.poster-caption,.poster-location>span,.food-sticker,.poster-explore,.gallery-eyebrow,.taste-cheer,.taste-caption),.site-footer :is(h2,h3,p)';
-const candidates=Array.from(document.querySelectorAll<HTMLElement>(selector));
+/* Dialogs, forms, ordering buttons and cards keep their text still: splitting it into animated words clips it. */
+const candidates=Array.from(document.querySelectorAll<HTMLElement>(selector)).filter(element=>!element.closest('dialog,form,.home-order,.fav-card,.collab-card,.faq-list,.facts-card'));
 const targets=candidates.filter(element=>!candidates.some(parent=>parent!==element&&parent.contains(element)));
 const observers:IntersectionObserver[]=[];
 for(const target of targets)target.dataset.popHeading='';

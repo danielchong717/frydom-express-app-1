@@ -1,3 +1,55 @@
+# Frydom Express website
+
+Bilingual (English / 中文) Astro static site for Frydom Express, 781 61st Street, Brooklyn.
+
+## November 2026 update
+
+**What changed.** The home page was rebuilt: a bold hero with direct order buttons, a best-sellers row, a catering band, a collabs gallery, an at-a-glance facts panel and an FAQ. The top nav was cut to four links: Menu · Offers · Locations · Order direct pickup. New pages:
+
+- **Catering**: group favourites with prices, a three-step guide and a request form.
+- **Collaborate**: who you work with, a gallery and a collab request form.
+- **Partner Support**: now its own page; previously it was a section of the franchise page.
+
+The menu page now follows the printed 1015 PDF layout, with the PDF link at the bottom. GEO (getting found by AI search) adds:
+
+- Restaurant and FAQ JSON-LD on the home page.
+- `/llms.txt` with the full menu, prices and FAQ.
+- `robots.txt` rules that allow ChatGPT, Perplexity, Claude, Gemini, Apple and Bing crawlers.
+
+### Where to edit things (`src/data/site.json`)
+
+| Key | What it controls |
+| --- | --- |
+| `ordering.pickup.href` | "Order direct pickup" link (Chowbus) |
+| `ordering.platforms[].href` | Uber Eats / DoorDash buttons. An empty `href` shows a greyed-out "Coming soon" button and leaves the platform out of the FAQ and llms.txt. **DoorDash is a placeholder until the Brooklyn store URL is added.** |
+| `forms.inquiries.catering.endpoint` / `.collaborate.endpoint` | Where catering / collab forms POST JSON. Empty means the form opens a pre-filled email to info@frydomexpress.com. |
+| `collabs[]` | Gallery clips (`reel` = Instagram reel ID, `poster`, `en`/`zh` captions, `by` = creator/brand credit) |
+
+### Key files
+
+- `src/components/Home.astro`: home page.
+- `CollabGallery.astro`, `InquiryForm.astro`: collab gallery and request forms.
+- `CateringPage.astro`, `CollaboratePage.astro`, `SupportPage.astro`: the new pages.
+- `Menu.astro`, `MenuProductCard.astro`, `src/styles/menu-sheet.css`: PDF-style menu.
+- `src/styles/site-refresh.css`: styles for the home page and new pages.
+- `src/lib/site.ts`: `faq()`, `storeFacts()`, JSON-LD.
+- `src/pages/llms.txt.ts`: AI brief.
+- `scripts/postbuild.mjs`: robots.txt.
+
+### Build, test, deploy
+
+```bash
+npm ci
+npm run build      # outputs dist/
+npm test           # 159 static checks (restore docs/qa after: git checkout docs/qa)
+npx playwright test
+npx --yes vercel@latest deploy --prod --yes --project frydom-express --scope wei34
+```
+
+After deploying, submit `sitemap.xml` in Bing Webmaster Tools (ChatGPT search uses Bing) and keep the Google Business Profile current. AI answers also draw on those listings and reviews.
+
+---
+
 # Frydom Express 新官网
 
 2026-10-31 已发布至 https://frydom-express.vercel.app ：当前版本包含 1015 菜单（中英文各 8 类、35 款）、完整活动海报与双语说明、手机点餐/导航、11:00–22:00 营业时段、门店电话、加盟内容分组及 Angus Beef Cheeseburger Combo 首页主图。见 [顾客体验调整](docs/customer-experience-update.md)；历史记录中的旧菜单数量与时间以当前数据为准。

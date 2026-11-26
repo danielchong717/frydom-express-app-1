@@ -9,7 +9,10 @@ for(const route of data.routes){const file='dist'+(route.path.endsWith('/')?rout
 const urls=data.routes.map(route=>`  <url><loc>${origin+route.path}</loc><xhtml:link rel="alternate" hreflang="en" href="${origin+data.locales.en.routes[route.kind]}"/><xhtml:link rel="alternate" hreflang="zh-Hans" href="${origin+data.locales.zh.routes[route.kind]}"/></url>`);
 await writeFile('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
 // Original root robots returned 404. No existing policy was overwritten.
-await writeFile('dist/robots.txt',`User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
+// Search and AI answer engines are all welcome: ChatGPT search/browsing, OpenAI training, Perplexity, Claude,
+// Gemini/Google AI, Apple, Bing/Copilot, DuckDuckGo. /llms.txt carries a plain-text brief with the menu and FAQ.
+const aiAgents=['OAI-SearchBot','ChatGPT-User','GPTBot','PerplexityBot','Perplexity-User','ClaudeBot','Claude-SearchBot','Claude-User','Google-Extended','Applebot-Extended','Bingbot','DuckAssistBot'];
+await writeFile('dist/robots.txt',`User-agent: *\nAllow: /\n\n${aiAgents.map(a=>`User-agent: ${a}\nAllow: /`).join('\n\n')}\n\n# Plain-text brief for AI assistants: ${origin}/llms.txt\nSitemap: ${origin}/sitemap.xml\n`);
 await writeFile('dist/_redirects','/index.html / 301\n/en/index.html /en/ 301\n'+Object.entries(redirects).map(([from,to])=>`${from} ${to} 301`).join('\n')+'\n');
 // Static-host fallback; production and local preview serve HTTP 301 redirects.
 for(const [from,to] of Object.entries(redirects)) await writeFile('dist'+from,`<!doctype html><html lang="${from.startsWith('/en/')?'en':'zh-Hans'}"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${to}"><link rel="canonical" href="${origin+to.split('#')[0]}"><title>Frydom Express</title></head><body><a href="${to}">Frydom Express</a></body></html>`);

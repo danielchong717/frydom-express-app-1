@@ -45,12 +45,7 @@
     },
     {
       "source": "/fuwu.html",
-      "destination": "/franchise.html#partner-support",
-      "statusCode": 301
-    },
-    {
-      "source": "/en/support.html",
-      "destination": "/en/franchise.html#partner-support",
+      "destination": "/support.html",
       "statusCode": 301
     }
   ],

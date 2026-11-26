@@ -7,6 +7,9 @@ import Locations from './Locations.astro';
 import Partner from './Partner.astro';
 import Offers from './Offers.astro';
 import Legal from './Legal.astro';
+import CateringPage from './CateringPage.astro';
+import CollaboratePage from './CollaboratePage.astro';
+import SupportPage from './SupportPage.astro';
 import{type Language,type PageKind}from'../lib/site';
 const{lang,kind}=Astro.props as {lang:Language,kind:PageKind};
 ---
@@ -17,5 +20,8 @@ const{lang,kind}=Astro.props as {lang:Language,kind:PageKind};
   {kind==='menu'&&<Menu lang={lang}/>}
   {kind==='locations'&&<Locations lang={lang}/>}
   {kind==='partner'&&<Partner lang={lang}/>}
+  {kind==='support'&&<SupportPage lang={lang}/>}
+  {kind==='catering'&&<CateringPage lang={lang}/>}
+  {kind==='collaborate'&&<CollaboratePage lang={lang}/>}
   {(kind==='privacy'||kind==='terms')&&<Legal lang={lang} kind={kind}/>}
 </BaseLayout>

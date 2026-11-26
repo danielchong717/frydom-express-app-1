@@ -1,0 +1,108 @@
+---
+/* Catering and collaboration requests.
+   Submission: if site.json forms.inquiries[type].endpoint is set, the form POSTs the same JSON
+   contract as the franchise form ({fields:[{name,value}], context}). Until an endpoint exists, it
+   opens the visitor's email app with every answer filled in, addressed to the brand inbox, and
+   says so plainly — nothing is reported as "sent" that wasn't. Without JavaScript the form falls
+   back to a mailto submission. */
+import {data,locale,t,type Language} from '../lib/site';
+type Kind='catering'|'collaborate';
+const {lang,type,compact=false}=Astro.props as {lang:Language,type:Kind,compact?:boolean};
+const store=locale(lang).locations[0];
+const endpoint=data.forms.inquiries?.[type]?.endpoint||'';
+const id=(name:string)=>`${type}-${name}`;
+const subject=type==='catering'?t(lang,'Catering request','团餐订购需求'):t(lang,'Collaboration request','品牌合作申请');
+type Field={name:string,label:string,type?:string,required?:boolean,options?:string[],placeholder?:string,wide?:boolean,min?:number,autocomplete?:string};
+const fields:Field[]=type==='catering'?[
+  {name:'name',label:t(lang,'Name','姓名'),required:true,autocomplete:'name'},
+  {name:'phone',label:t(lang,'Phone','电话'),type:'tel',required:true,autocomplete:'tel'},
+  {name:'email',label:t(lang,'Email','邮箱'),type:'email',autocomplete:'email'},
+  {name:'event_date',label:t(lang,'Date needed','用餐日期'),type:'date',required:true},
+  {name:'event_time',label:t(lang,'Time','时间'),type:'time'},
+  {name:'headcount',label:t(lang,'Number of people','人数'),type:'number',required:true,min:1},
+  {name:'service',label:t(lang,'Pickup or delivery','自取或配送'),options:[t(lang,'Pickup at 781 61st St','到店自取（781 61st St）'),t(lang,'Delivery','配送')]},
+  {name:'address',label:t(lang,'Delivery address (if delivery)','配送地址（如需配送）'),autocomplete:'street-address'},
+  {name:'details',label:t(lang,'What would you like? Budget, favorite items, dietary notes','想点什么？预算、喜爱的菜品、饮食备注'),type:'textarea',wide:true,placeholder:t(lang,'e.g. 30 people, fried chicken + wings, mild and spicy','例如：30 人，炸鸡＋鸡翅，原味和辣味')},
+]:[
+  {name:'name',label:t(lang,'Name','姓名'),required:true,autocomplete:'name'},
+  {name:'email',label:t(lang,'Email','邮箱'),type:'email',required:true,autocomplete:'email'},
+  {name:'handle',label:t(lang,'Brand or social handle','品牌名或社媒账号'),required:true,placeholder:'@yourname'},
+  {name:'platform',label:t(lang,'Main platform','主要平台'),options:['Instagram','TikTok','YouTube',t(lang,'RED (Xiaohongshu)','小红书'),t(lang,'Brand partnership','品牌合作'),t(lang,'Other','其他')]},
+  {name:'audience',label:t(lang,'Followers / audience size','粉丝数 / 受众规模'),placeholder:t(lang,'e.g. 25K','例如 2.5 万')},
+  {name:'phone',label:t(lang,'Phone (optional)','电话（选填）'),type:'tel',autocomplete:'tel'},
+  {name:'idea',label:t(lang,'Your idea','合作想法'),type:'textarea',required:true,wide:true,placeholder:t(lang,'Content idea, dates, deliverables, links to past work','内容创意、时间、交付形式、过往作品链接')},
+];
+const mailto=`mailto:${data.brand.email}?subject=${encodeURIComponent(subject+' — Frydom Express')}`;
+---
+<form class:list={['inquiry-form-v2',{compact}]} id={type+'-form'} data-inquiry={type} data-endpoint={endpoint} data-email={data.brand.email} data-subject={subject} data-language={lang}
+  action={mailto} method="post" enctype="text/plain" novalidate>
+  <div class="inquiry-grid">
+    {fields.map(f=><div class:list={['inquiry-field',{wide:f.wide}]}>
+      <label for={id(f.name)}>{f.label}{f.required&&<span class="req" aria-hidden="true"> *</span>}</label>
+      {f.options?<select id={id(f.name)} name={f.name}>{f.options.map(o=><option>{o}</option>)}</select>
+      :f.type==='textarea'?<textarea id={id(f.name)} name={f.name} rows="4" placeholder={f.placeholder} required={f.required} aria-describedby={id(f.name)+'-error'}></textarea>
+      :<input id={id(f.name)} name={f.name} type={f.type||'text'} required={f.required} min={f.min} placeholder={f.placeholder} autocomplete={f.autocomplete} aria-describedby={id(f.name)+'-error'}/>}
+      <span class="inquiry-error" id={id(f.name)+'-error'} aria-live="polite"></span>
+    </div>)}
+  </div>
+  <div class="inquiry-actions">
+    <button class="inquiry-submit" type="submit">{type==='catering'?t(lang,'Send catering request','提交团餐需求'):t(lang,'Send collab request','提交合作申请')} <span aria-hidden="true">→</span></button>
+    <p class="inquiry-note">{t(lang,'Prefer to talk?','想直接沟通？')} <a href={store.phoneHref}>{store.phone}</a> · <a href={'mailto:'+data.brand.email}>{data.brand.email}</a></p>
+  </div>
+  <p class="inquiry-status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-inquiry]')) {
+    const en = form.dataset.language === 'en';
+    const say = (a: string, b: string) => (en ? a : b);
+    const status = form.querySelector<HTMLElement>('.inquiry-status')!;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      let first: HTMLElement | null = null;
+      for (const el of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input,textarea')) {
+        const error = form.querySelector<HTMLElement>('#' + el.id + '-error');
+        el.removeAttribute('aria-invalid'); if (error) error.textContent = '';
+        let problem = '';
+        if (el.required && !el.value.trim()) problem = say('Please fill this in.', '请填写此项。');
+        else if (el.type === 'email' && el.value && !el.validity.valid) problem = say('Please enter a valid email.', '请输入有效邮箱。');
+        else if (el.type === 'number' && el.value && !el.validity.valid) problem = say('Please enter a number.', '请输入数字。');
+        if (problem) { el.setAttribute('aria-invalid', 'true'); if (error) error.textContent = problem; first ??= el; }
+      }
+      if (first) { first.focus(); return; }
+      const fields = [...new FormData(form).entries()].map(([name, value]) => ({ name, value: String(value).trim() })).filter((f) => f.value);
+      const endpoint = form.dataset.endpoint;
+      if (endpoint) {
+        status.dataset.state = ''; status.textContent = say('Sending…', '提交中…');
+        try {
+          const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fields, context: { pageUri: location.href, pageName: document.title } }), signal: AbortSignal.timeout(15000) });
+          if (!response.ok) throw new Error('failed');
+          form.reset(); status.dataset.state = 'success';
+          status.textContent = say('Thank you! Your request has been sent. We will be in touch soon.', '提交成功，我们会尽快与你联系。');
+        } catch {
+          status.dataset.state = 'error';
+          status.textContent = say('Your request could not be sent. Your answers are kept — try again, or email ' + form.dataset.email + '.', '提交未成功，已保留填写内容。请重试或发送邮件至 ' + form.dataset.email + '。');
+        }
+        return;
+      }
+      const labels = (name: string) => form.querySelector<HTMLLabelElement>(`label[for="${form.dataset.inquiry}-${name}"]`)?.textContent?.replace(/\s*\*$/, '') || name;
+      const body = fields.map((f) => `${labels(f.name)}: ${f.value}`).join('\n') + '\n\n— ' + location.href;
+      const mailto = `mailto:${form.dataset.email}?subject=${encodeURIComponent(form.dataset.subject + ' — Frydom Express')}&body=${encodeURIComponent(body)}`;
+      /* Announced for analytics hooks and tests, then opened. */
+      form.dispatchEvent(new CustomEvent('inquiry:mailto', { bubbles: true, detail: { type: form.dataset.inquiry, url: mailto } }));
+      location.href = mailto;
+      status.dataset.state = 'info';
+      status.textContent = say('Your email app is opening with your request filled in — just press send. If nothing opens, email ' + form.dataset.email + '.',
+        '正在打开你的邮件应用，内容已自动填好，点击发送即可。如未打开，请发邮件至 ' + form.dataset.email + '。');
+    });
+  }
+  /* Buttons marked data-open-dialog open their form in a dialog; without support they follow the link. */
+  for (const trigger of document.querySelectorAll<HTMLAnchorElement>('[data-open-dialog]')) {
+    const dialog = document.getElementById(trigger.dataset.openDialog!) as HTMLDialogElement | null;
+    if (!dialog || typeof dialog.showModal !== 'function') continue;
+    trigger.addEventListener('click', (event) => { event.preventDefault(); dialog.showModal(); dialog.querySelector<HTMLElement>('input,select,textarea')?.focus(); });
+    dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  }
+</script>

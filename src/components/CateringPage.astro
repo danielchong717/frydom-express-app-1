@@ -1,0 +1,49 @@
+---
+/* Catering page: what to order for a group (live prices from the menu), how it works, and the request form. */
+import InquiryForm from './InquiryForm.astro';
+import {locale,storeFacts,t,url,type Language} from '../lib/site';
+const {lang}=Astro.props as {lang:Language};
+const content=locale(lang);
+const {store}=storeFacts(lang);
+const byId=(id:string)=>content.menu.find((m:any)=>m.id===id);
+const money=(n:number)=>'$'+n.toFixed(2);
+const picks=[
+  {id:'original-recipe-fried-chicken',variant:'9-pcs',note:t(lang,'9 pieces, mild or spicy','9 块，原味或辣味')},
+  {id:'sweet-plum-wings',variant:'large',note:t(lang,'Large tray · 6 flavors','大份 · 6 种口味')},
+  {id:'snow-cheese-boneless-chicken',variant:'large',note:t(lang,'Large tray · 6 flavors','大份 · 6 种口味')},
+  {id:'korean-fried-chicken-combo',variant:'combo',note:t(lang,'Two flavors + fries + lemon tea','双拼口味＋薯条＋柠檬茶')},
+].map(p=>{const item=byId(p.id);const v=item?.variants.find((x:any)=>x.id===p.variant)||item?.variants[0];return {...p,item,price:v?.price};}).filter(p=>p.item);
+const steps=[
+  [t(lang,'Send your request','提交需求'),t(lang,'Date, time, headcount, pickup or delivery, and what you’d like.','日期、时间、人数、自取或配送，以及想点的菜品。')],
+  [t(lang,'We confirm with you','确认订单'),t(lang,'We reply to confirm the menu, quantities and total price.','我们会回复确认菜品、份量与总价。')],
+  [t(lang,'Fried fresh, ready on time','准时现炸'),t(lang,'Everything is fried to order for your pickup or delivery time.','按你的取餐或配送时间现点现炸。')],
+];
+---
+<section class="page-hero-pop" id="content">
+  <div class="wrap page-hero-pop-inner">
+    <div>
+      <span class="home-kicker">{t(lang,'Catering · Brooklyn','团餐 · 布鲁克林')}</span>
+      <h1>{t(lang,'Fried chicken catering for every crowd','炸鸡团餐，人多更好吃')}</h1>
+      <p>{t(lang,'Parties, offices, game nights and family events. Order trays of fried chicken, wings, boneless chicken, burgers and combos for pickup at 781 61st St or delivery.','派对、公司、球赛夜、家庭聚会都合适。炸鸡、鸡翅、无骨鸡块、汉堡与套餐，可到 781 61st St 自取或配送。')}</p>
+      <a class="order-btn order-pickup" href="#catering-form"><span>{t(lang,'Start a catering request','开始团餐订购')}</span><b aria-hidden="true">↓</b></a>
+    </div>
+    <img src="/assets/offers/bucket-meal.webp" width="1000" height="456" alt={t(lang,'Frydom Express chicken bucket meal','Frydom Express 炸鸡桶套餐')} decoding="async"/>
+  </div>
+  <div class="home-checker" aria-hidden="true"></div>
+</section>
+<section class="wrap catering-picks" aria-labelledby="picks-title">
+  <div class="home-head"><h2 id="picks-title">{t(lang,'Crowd favorites','团餐人气款')}</h2><a href={url(lang,'menu')}>{t(lang,'Full menu & prices','完整菜单与价格')} <span aria-hidden="true">→</span></a></div>
+  <div class="fav-grid">{picks.map(p=><a class="fav-card" href={url(lang,'menu')+'#'+p.id}>
+    <img src={p.item.image.src} width={p.item.image.width} height={p.item.image.height} alt={'Frydom Express '+p.item.name} loading="lazy" decoding="async"/>
+    <h3>{p.item.name}</h3><p class="fav-note">{p.note}</p><span class="fav-price">{money(p.price)}</span>
+  </a>)}</div>
+  <p class="catering-small">{t(lang,'Menu prices shown; your catering total is confirmed when we reply.','以上为菜单价格，团餐总价以回复确认为准。')}</p>
+</section>
+<section class="wrap catering-steps" aria-labelledby="steps-title">
+  <h2 id="steps-title">{t(lang,'How it works','如何订购')}</h2>
+  <ol>{steps.map(([h,p],i)=><li><span class="step-no">{i+1}</span><h3>{h}</h3><p>{p}</p></li>)}</ol>
+</section>
+<section class="wrap form-band" aria-labelledby="catering-form-title">
+  <div class="form-band-intro"><h2 id="catering-form-title">{t(lang,'Catering request','团餐订购需求')}</h2><p>{t(lang,'Fields marked * are required. Need it soon? Call ','带 * 为必填。时间紧急请致电 ')}<a href={store.phoneHref}>{store.phone}</a>.</p></div>
+  <InquiryForm lang={lang} type="catering"/>
+</section>

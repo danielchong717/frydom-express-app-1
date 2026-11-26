@@ -1,0 +1,473 @@
+/* Menu page, after the printed 1015 menu (public/assets/menu-1015/menu-1015.pdf).
+   Loaded last. The printed sheet's look: cream / salmon / white panels, Montserrat Black titles
+   in red with a yellow offset, bold black Chinese lines, red price boxes and ovals, "ONLY BURGER"
+   bubbles, BEST SELLER stamps, pink and yellow checker strips, orange EXTRAS and red DRINKS bars.
+   Food photos sit straight on the panels, as printed. */
+
+@font-face { font-family: 'Montserrat'; src: url('/assets/fonts/montserrat/montserrat-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('/assets/fonts/montserrat/montserrat-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('/assets/fonts/montserrat/montserrat-latin-900-normal.woff2') format('woff2'); font-weight: 900; font-style: normal; font-display: swap; }
+
+.page-menu {
+  --sheet-red: #ef4123;
+  --sheet-red-deep: #d8321a;
+  --sheet-orange: #f7931e;
+  --sheet-yellow: #ffd23f;
+  --sheet-cream: #fdf2e6;
+  --sheet-pink: #fbd9d1;
+  --sheet-pink-check: #f8cbc0;
+  --sheet-grey: #f2f2f2;
+  --sheet-ink: #231f20;
+  --sheet-head: 'Montserrat', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  --sheet-han: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
+}
+
+/* ---------- reset the older menu layers inside the sheet ---------- */
+/* body-type.css forces var(--body-face) on every p/dt/dd with !important: point it at the sheet's type.
+   Montserrat has no Chinese glyphs, so Chinese text falls through to the system Chinese face. */
+.page-menu #main .menu-sheet, .page-menu #main .menu-sheet-foot {
+  --body-face: 'Montserrat', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+}
+.page-menu #main #content.menu-sheet { padding: 36px clamp(0px, 2vw, 24px) 0; }
+.page-menu #main #content.menu-sheet .menu-section { padding-top: 0; margin: 0; }
+.page-menu #main #content.menu-sheet .sheet-item { position: relative; display: block; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; text-align: left; }
+.page-menu #main #content.menu-sheet .sheet-item .item-photo { position: relative; margin: 0; padding: 0; height: auto; background: none; overflow: visible; }
+.page-menu #main #content.menu-sheet .sheet-item .item-photo::before,
+.page-menu #main #content.menu-sheet .sheet-item .item-photo::after { content: none !important; display: none !important; }
+.page-menu #main #content.menu-sheet .sheet-item .item-photo img { display: block; width: 100%; height: 100%; padding: 0; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 6px 6px #5a1e0a2e); }
+.page-menu #main #content.menu-sheet .sheet-item .item-body { display: block; padding: 0; background: none; border: 0; text-align: left; }
+.page-menu #main #content.menu-sheet .sheet-item h3 { margin: 0; text-align: left; text-transform: none; line-height: 1.05; }
+.page-menu #main #content.menu-sheet .sheet-item .item-prices { width: auto; max-width: none; margin: 0; padding: 0; border: 0; }
+.page-menu #main #content.menu-sheet .sheet-item .item-prices > div { padding: 0; }
+.page-menu #main #content.menu-sheet .sheet-item .item-prices dt { text-align: left; }
+.page-menu #main #content.menu-sheet .sheet-item .item-description,
+.page-menu #main #content.menu-sheet .sheet-item .item-alt,
+.page-menu #main #content.menu-sheet .sheet-item .item-alt-description { margin: 0; max-width: none; }
+.page-menu #main #content.menu-sheet .sr-only,
+.page-menu #main #content.menu-sheet .price-wrap.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+/* The site paints a white outline behind every heading; the printed sheet has none. */
+body.page-menu #main #content.menu-sheet :is(h2, h2 *, h3, h3 *, p, span, dt, dd, b, small, strong, a) { -webkit-text-stroke-width: 0 !important; }
+.page-menu #main #content.menu-sheet [lang="zh-Hans"], .page-menu.locale-zh #main #content.menu-sheet :is(h3, .item-description, .item-alt) { font-family: var(--sheet-han); }
+
+/* ---------- the sheet: three printed columns ---------- */
+.page-menu #main .sheet {
+  max-width: 1440px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #fff; box-shadow: 0 18px 50px #5a1e0a26; border-radius: 6px; overflow: hidden;
+}
+.page-menu #main .sheet-col { display: flex; flex-direction: column; min-width: 0; }
+.page-menu #main .sheet-col-b, .page-menu #main .sheet-col-c { background: #fff; }
+
+/* Section labels: small orange arrow tabs, like the printed "香脆鸡腿堡超值套餐" tab. */
+.page-menu #main #content.menu-sheet .menu-section-heading {
+  display: flex; align-items: flex-start; gap: 10px; margin: 0 0 18px; padding: 0; border: 0; text-align: left;
+}
+.page-menu #main #content.menu-sheet .menu-section-heading > div { display: block; flex: 1; min-width: 0; }
+.page-menu #main #content.menu-sheet .menu-section-heading h2 {
+  display: inline-block; margin: 0; padding: 5px 26px 5px 14px; max-width: none;
+  background: var(--sheet-orange); color: #fff;
+  font: 800 15px/1.2 var(--sheet-head); letter-spacing: .04em; text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+}
+.page-menu.locale-zh #main #content.menu-sheet .menu-section-heading h2 { font: 700 16px/1.2 var(--sheet-han); letter-spacing: .02em; }
+.page-menu #main #content.menu-sheet .menu-section-heading p { margin: 6px 0 0; font: 600 13px/1.4 var(--sheet-head); color: #8a6a5e; }
+.page-menu.locale-zh #main #content.menu-sheet .menu-section-heading p { font: 500 13px/1.4 var(--sheet-han); }
+.page-menu #main #content.menu-sheet .section-top { width: 30px; height: 30px; flex: none; border: 1px solid #ef412355; color: var(--sheet-red); font-size: 14px; }
+
+/* Checker strips between blocks. */
+.page-menu #main .checker { height: 26px; flex: none; }
+.page-menu #main .checker-pink {
+  background:
+    conic-gradient(var(--sheet-pink-check) 25%, #0000 0 50%, var(--sheet-pink-check) 0 75%, #0000 0) 0 0 / 26px 26px,
+    #fff;
+  opacity: .85;
+}
+
+/* Big printed titles: Montserrat Black, red, yellow offset. */
+.page-menu #main #content.menu-sheet :is(.tier-fried h3, .tier-feature h3, .tier-hero h3, .sheet-title) {
+  font: 900 clamp(28px, 2.5vw, 40px)/1.02 var(--sheet-head); text-transform: uppercase; letter-spacing: -.005em;
+  color: var(--sheet-red); text-shadow: 2px 2px 0 var(--sheet-yellow), 3px 3px 0 var(--sheet-yellow);
+}
+.page-menu.locale-zh #main #content.menu-sheet :is(.tier-fried h3, .tier-feature h3, .tier-hero h3, .sheet-title) { font-family: var(--sheet-han); font-weight: 900; letter-spacing: .02em; }
+.page-menu #main #content.menu-sheet .item-alt { font: 800 clamp(17px, 1.35vw, 22px)/1.3 var(--sheet-han); color: var(--sheet-ink); }
+.page-menu.locale-zh #main #content.menu-sheet .item-alt { font: 800 clamp(14px, 1.1vw, 17px)/1.3 var(--sheet-head); text-transform: uppercase; }
+
+/* Price shapes. */
+.page-menu #main #content.menu-sheet .item-prices dd { display: inline-flex; align-items: flex-start; gap: 1px; font: 800 24px/1 var(--sheet-head); color: var(--sheet-red); letter-spacing: -.01em; }
+.page-menu #main #content.menu-sheet .item-prices dd span { color: inherit !important; }
+.page-menu #main #content.menu-sheet .price-currency { font-size: 1em; }
+.page-menu #main #content.menu-sheet .is-oval .item-prices dd,
+.page-menu #main #content.menu-sheet :is(.tier-feature, .tier-value) .item-prices dd {
+  background: var(--sheet-red); color: #fff; border-radius: 999px; padding: 8px 18px 7px; font-size: clamp(24px, 2vw, 30px);
+}
+.page-menu #main #content.menu-sheet .single-price .item-prices dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.page-menu #main #content.menu-sheet .single-price .item-prices > div { display: block; }
+
+/* =================== LEFT COLUMN =================== */
+.page-menu #main .sheet-fried { background: var(--sheet-cream); padding: 34px 30px 22px; }
+.page-menu #main .sheet-col-a .checker-pink { background-color: var(--sheet-cream); }
+.page-menu #main .sheet-features {
+  flex: 1; padding: 26px 30px 24px;
+  background: linear-gradient(to bottom, var(--sheet-pink) 0%, #f9c2b5 38%, #f3826a 78%, var(--sheet-red) 100%);
+}
+.page-menu #main .sheet-features .menu-section-heading p { color: #9c4a38; }
+
+/* Original Recipe Fried Chicken: two-line title, Chinese name, 3/6/9 pc price boxes left, photo right. */
+.page-menu #main #content.menu-sheet .tier-fried {
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-areas: "title title" "alt photo" "prices photo" "desc photo";
+  grid-template-rows: auto auto auto 1fr; gap: 0 10px; max-width: none; width: auto; margin: 0;
+}
+.page-menu #main #content.menu-sheet .tier-fried :is(.item-body, .product-meta) { display: contents; }
+.page-menu #main #content.menu-sheet .tier-fried h3 { grid-area: title; font-size: clamp(26px, 2.3vw, 36px); padding-right: 0; max-width: 11.5em; }
+.page-menu #main #content.menu-sheet .tier-fried .item-alt { grid-area: alt; margin-top: 12px; font-size: clamp(20px, 1.6vw, 26px); }
+.page-menu #main #content.menu-sheet .tier-fried .price-wrap { grid-area: prices; margin-top: 18px; }
+.page-menu #main #content.menu-sheet .tier-fried .item-prices { display: grid; gap: 10px; }
+.page-menu #main #content.menu-sheet .tier-fried .item-prices > div { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 10px; }
+.page-menu #main #content.menu-sheet .tier-fried .item-prices dd { flex: none; }
+.page-menu #main #content.menu-sheet .tier-fried .item-prices dt { min-width: 58px; white-space: nowrap; font: 800 19px/1 var(--sheet-head); color: var(--sheet-red); text-transform: uppercase; }
+.page-menu #main #content.menu-sheet .tier-fried .item-prices dd { background: var(--sheet-red); color: #fff; padding: 5px 12px 4px; border-radius: 3px; font-size: clamp(21px, 1.8vw, 27px); }
+.page-menu #main #content.menu-sheet .tier-fried .item-description { grid-area: desc; margin-top: 16px; font: 700 13px/1.4 var(--sheet-head); color: var(--sheet-red); }
+.page-menu #main #content.menu-sheet .tier-fried .item-photo { grid-area: photo; grid-row: 2 / 5; height: clamp(200px, 17vw, 250px); align-self: center; }
+.page-menu #main #content.menu-sheet .stamp-must {
+  position: absolute; top: calc(clamp(26px, 2.3vw, 36px) * 2.2); right: 6px; z-index: 2; padding: 8px 14px 7px;
+  background: var(--sheet-yellow); color: var(--sheet-red); rotate: -9deg;
+  font: 900 14px/1 var(--sheet-head); text-transform: uppercase; letter-spacing: .03em;
+  clip-path: polygon(0 12%, 100% 0, 96% 100%, 4% 92%);
+}
+
+/* Golden / Korean combos: title, Chinese name, then a white card with the details. */
+.page-menu #main #content.menu-sheet .tier-feature {
+  row-gap: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "title title" "alt alt" "desc photo" "altd photo" "price photo";
+  grid-template-rows: auto auto auto auto 1fr; column-gap: 8px; margin-bottom: 26px;
+}
+.page-menu #main #content.menu-sheet .tier-feature:last-child { margin-bottom: 0; }
+.page-menu #main #content.menu-sheet .tier-feature::before {
+  content: ''; grid-row: 3 / 6; grid-column: 1 / -1; background: #fff; border-radius: 10px; margin-top: 12px;
+  box-shadow: 0 4px 14px #a2341c1f;
+}
+.page-menu #main #content.menu-sheet .tier-feature :is(.item-body, .product-meta) { display: contents; }
+.page-menu #main #content.menu-sheet .tier-feature > :not(.only-bubble, .stamp-best, .stamp-must), .page-menu #main #content.menu-sheet .tier-feature .product-meta > * { position: relative; z-index: 1; }
+.page-menu #main #content.menu-sheet .tier-feature h3 { grid-area: title; font-size: clamp(26px, 2.3vw, 36px); text-shadow: none; }
+.page-menu #main #content.menu-sheet .tier-feature + .tier-feature h3,
+.page-menu #main #content.menu-sheet .tier-feature:nth-of-type(2) h3 { color: #fff; -webkit-text-stroke: 2px var(--sheet-red) !important; paint-order: stroke fill; }
+.page-menu #main #content.menu-sheet .tier-feature .item-alt { grid-area: alt; margin-top: 6px; }
+.page-menu #main #content.menu-sheet .tier-feature .item-description { grid-area: desc; padding: 22px 0 0 18px; font: 700 clamp(15px, 1.15vw, 17px)/1.3 var(--sheet-head); color: var(--sheet-red); }
+.page-menu #main #content.menu-sheet .tier-feature .item-alt-description { grid-area: altd; padding: 10px 0 0 18px; font: 700 14px/1.45 var(--sheet-han); color: var(--sheet-ink); }
+.page-menu #main #content.menu-sheet .tier-feature .price-wrap { grid-area: price; align-self: end; padding: 12px 0 18px 18px; }
+.page-menu #main #content.menu-sheet .tier-feature .item-photo { grid-area: photo; height: clamp(150px, 12.5vw, 190px); align-self: end; margin: 0 8px 12px 0; }
+.page-menu #main .sheet-note { width: auto; max-width: none; margin: 0; padding: 0 30px 26px; background: var(--sheet-red); color: #fff; font: 700 13px/1.5 var(--sheet-head); }
+.page-menu.locale-zh #main .sheet-note { font-family: var(--sheet-han); }
+.page-menu #main .sheet-note-icons { margin-left: 6px; color: var(--sheet-yellow); }
+
+/* =================== MIDDLE COLUMN =================== */
+.page-menu #main .sheet-value { padding: 34px 30px 22px; }
+.page-menu #main .sheet-title { margin: 0; font-size: clamp(26px, 2.3vw, 36px); }
+.page-menu #main .sheet-tab {
+  display: inline-block; margin: 12px 0 18px; padding: 6px 30px 6px 14px; background: var(--sheet-orange); color: #fff;
+  font: 800 clamp(16px, 1.4vw, 21px)/1.2 var(--sheet-han);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+}
+.page-menu.locale-zh #main .sheet-tab { font-family: var(--sheet-head); text-transform: uppercase; font-size: 15px; }
+
+/* Crispy Chicken Burger value combos: red lines, orange rule, Chinese lines with the oval price beside them. */
+.page-menu #main #content.menu-sheet .tier-value {
+  row-gap: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, .8fr);
+  grid-template-areas: "title title photo" "desc desc photo" "alt price photo" "altd price photo";
+  grid-template-rows: auto auto auto 1fr; column-gap: 10px; padding: 8px 0 20px;
+}
+.page-menu #main #content.menu-sheet .tier-value :is(.item-body, .product-meta) { display: contents; }
+.page-menu #main #content.menu-sheet .tier-value h3 { grid-area: title; font: 700 clamp(17px, 1.35vw, 20px)/1.2 var(--sheet-head); color: var(--sheet-red); }
+.page-menu #main #content.menu-sheet .tier-value .item-description { grid-area: desc; margin-top: 2px; font: 600 14px/1.3 var(--sheet-head); color: var(--sheet-red); padding-bottom: 10px; border-bottom: 1.5px solid var(--sheet-orange); }
+.page-menu #main #content.menu-sheet .tier-value .item-alt { grid-area: alt; margin-top: 8px; font-size: 15px; }
+.page-menu #main #content.menu-sheet .tier-value .item-alt-description { grid-area: altd; font: 500 12px/1.4 var(--sheet-han); color: #444; }
+.page-menu #main #content.menu-sheet .tier-value .price-wrap { grid-area: price; align-self: center; margin-top: 8px; }
+.page-menu #main #content.menu-sheet .tier-value .item-photo { grid-area: photo; height: clamp(120px, 10vw, 150px); align-self: center; }
+
+/* Combos */
+.page-menu #main .sheet-combos { padding: 24px 30px 10px; }
+/* Angus: photo left with its bubble, name right, pink price band with the faded ANGUS word. */
+.page-menu #main #content.menu-sheet .tier-angus {
+  row-gap: 0; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  grid-template-areas: "photo title" "photo alt" "photo desc" "mark band";
+  grid-template-rows: auto auto 1fr auto; column-gap: 16px; margin: 4px -30px 26px;
+}
+.page-menu #main #content.menu-sheet .tier-angus::before {
+  content: ''; grid-area: mark; grid-column: 1 / -1; background: var(--sheet-pink); z-index: 0;
+}
+.page-menu #main #content.menu-sheet .tier-angus::after {
+  content: 'ANGUS'; grid-area: mark; align-self: end; padding: 0 0 2px 30px; z-index: 1;
+  font: 900 clamp(34px, 3.2vw, 52px)/1 var(--sheet-head); color: #fff; letter-spacing: .02em; opacity: .95;
+}
+.page-menu #main #content.menu-sheet .tier-angus :is(.item-body, .product-meta) { display: contents; }
+.page-menu #main #content.menu-sheet .tier-angus .item-photo { grid-area: photo; grid-row: 1 / 5; height: clamp(170px, 14vw, 210px); margin-left: 24px; align-self: end; z-index: 2; }
+.page-menu #main #content.menu-sheet .tier-angus h3 { grid-area: title; padding-right: 30px; font: 800 clamp(19px, 1.5vw, 23px)/1.12 var(--sheet-head); color: var(--sheet-ink); text-transform: uppercase; }
+.page-menu #main #content.menu-sheet .tier-angus .item-alt { grid-area: alt; display: none; }
+.page-menu #main #content.menu-sheet .tier-angus .item-description { grid-area: desc; padding: 6px 30px 12px 0; font: 600 15px/1.3 var(--sheet-head); color: var(--sheet-red); }
+.page-menu #main #content.menu-sheet .tier-angus .item-alt-description { grid-area: band; z-index: 1; align-self: center; max-width: calc(100% - 172px); padding: 12px 0; font: 700 12px/1.4 var(--sheet-han); color: var(--sheet-ink); }
+.page-menu #main #content.menu-sheet .tier-angus .price-wrap { grid-area: band; z-index: 1; justify-self: end; align-self: center; padding-right: 30px; }
+.page-menu #main #content.menu-sheet .tier-angus .item-prices dd { font-size: clamp(26px, 2.2vw, 34px); }
+
+/* "ONLY BURGER 单点 $x" speech bubble */
+.page-menu #main #content.menu-sheet .only-bubble {
+  position: absolute; z-index: 3; display: grid; place-content: center; justify-items: center;
+  width: 74px; height: 74px; border-radius: 50%; background: var(--sheet-red); color: #fff; text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+.page-menu #main #content.menu-sheet .only-bubble::after {
+  content: ''; position: absolute; left: 2px; bottom: 6px; width: 14px; height: 14px; background: var(--sheet-red);
+  clip-path: polygon(100% 0, 0 100%, 60% 30%);
+}
+.page-menu #main #content.menu-sheet .only-label { max-width: 62px; font: 800 10px/1.05 var(--sheet-head); text-transform: uppercase; }
+.page-menu #main #content.menu-sheet .only-sub { font: 700 10px/1.2 var(--sheet-han); }
+.page-menu #main #content.menu-sheet .only-price { font: 800 14px/1.1 var(--sheet-head); }
+.page-menu #main #content.menu-sheet .tier-angus .only-bubble { grid-area: photo; left: calc(50% - 64px); top: 18px; }
+
+.page-menu #main .sheet-combo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
+.page-menu #main #content.menu-sheet .tier-combo {
+  row-gap: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "photo photo" "title title" "desc desc" "altd price";
+  grid-template-rows: auto auto 1fr auto;
+}
+.page-menu #main #content.menu-sheet .tier-combo::before { content: ''; grid-row: 3 / 5; grid-column: 1 / -1; background: var(--sheet-grey); }
+.page-menu #main #content.menu-sheet .tier-combo :is(.item-body, .product-meta) { display: contents; }
+.page-menu #main #content.menu-sheet .tier-combo > :not(.only-bubble), .page-menu #main #content.menu-sheet .tier-combo .product-meta > * { position: relative; z-index: 1; }
+.page-menu #main #content.menu-sheet .tier-combo .item-photo { grid-area: photo; height: clamp(110px, 9vw, 140px); margin: 0 54px 8px 0; }
+.page-menu #main #content.menu-sheet .tier-combo .only-bubble { top: 22px; right: 0; width: 66px; height: 66px; }
+.page-menu #main #content.menu-sheet .tier-combo h3 { grid-area: title; padding: 5px 8px 4px; background: var(--sheet-red); color: #fff; font: 800 clamp(12px, .95vw, 14px)/1.2 var(--sheet-head); text-transform: uppercase; }
+.page-menu #main #content.menu-sheet .tier-combo .item-alt { display: none; }
+.page-menu #main #content.menu-sheet .tier-combo .item-description { grid-area: desc; padding: 6px 8px 2px; font: 600 13px/1.3 var(--sheet-head); color: var(--sheet-red); }
+.page-menu #main #content.menu-sheet .tier-combo .item-alt-description { grid-area: altd; align-self: end; padding: 0 6px 7px 8px; font: 700 11px/1.35 var(--sheet-han); color: var(--sheet-ink); }
+.page-menu #main #content.menu-sheet .tier-combo .price-wrap { grid-area: price; align-self: end; padding: 0 8px 6px 0; }
+.page-menu #main #content.menu-sheet .tier-combo .item-prices dd { font-size: 20px; }
+
+/* À la carte: compact one-column rows, photo · name and Chinese · price · details. */
+.page-menu #main .sheet-singles { padding: 22px 30px 30px; }
+.page-menu #main .sheet-single-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px dashed #f0c9bd; }
+.page-menu #main #content.menu-sheet .tier-single {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "photo meta" "details details";
+  column-gap: 12px; align-items: center; padding: 6px 46px 6px 0; border-bottom: 1px dashed #f0c9bd;
+}
+.page-menu #main #content.menu-sheet .tier-single .item-photo { grid-area: photo; width: 56px; height: 42px; }
+.page-menu #main #content.menu-sheet .tier-single .item-body { grid-area: meta; }
+.page-menu #main #content.menu-sheet .tier-single .product-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name price" "alt price"; column-gap: 10px; align-items: center; }
+.page-menu #main #content.menu-sheet .tier-single h3 { grid-area: name; font: 800 14px/1.15 var(--sheet-head); color: var(--sheet-red); text-transform: uppercase; }
+.page-menu #main #content.menu-sheet .tier-single .item-alt { grid-area: alt; font: 700 12px/1.3 var(--sheet-han); margin-top: 1px; }
+.page-menu.locale-zh #main #content.menu-sheet .tier-single .item-alt { font: 700 11px/1.3 var(--sheet-head); }
+.page-menu #main #content.menu-sheet .tier-single .price-wrap { grid-area: price; }
+.page-menu #main #content.menu-sheet .tier-single .item-prices dd { font-size: 19px; }
+.page-menu #main #content.menu-sheet .tier-single .product-details { grid-area: details; margin: 0; }
+.page-menu #main #content.menu-sheet .tier-single .product-details summary { top: 12px; right: 4px; left: auto; width: 30px; height: 30px; background: var(--sheet-red); color: #fff; }
+.page-menu #main #content.menu-sheet .tier-single .product-details summary svg { width: 16px; height: 16px; }
+.page-menu #main #content.menu-sheet .tier-single .product-detail-copy { margin: 4px 0 6px 68px; }
+.page-menu #main #content.menu-sheet .tier-single .product-detail-copy .item-description { font: 600 13px/1.4 var(--sheet-head); color: var(--sheet-ink); }
+
+/* =================== RIGHT COLUMN =================== */
+.page-menu #main .sheet-flavours { padding: 30px 30px 0; }
+.page-menu #main .sheet-flavours + .sheet-flavours { padding-top: 22px; }
+.page-menu #main .sheet-rule { border: 0; border-top: 1.5px solid #e8d27a; margin: 22px 0 0; }
+.page-menu #main .sheet-heroes { display: grid; gap: 8px; }
+.page-menu #main #content.menu-sheet .tier-hero {
+  row-gap: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  grid-template-areas: "title photo" "alt photo"; grid-template-rows: 1fr auto; column-gap: 8px; align-items: center;
+}
+.page-menu #main #content.menu-sheet .tier-hero :is(.item-body, .product-meta) { display: contents; }
+.page-menu #main #content.menu-sheet .tier-hero h3 { grid-area: title; align-self: end; font-size: clamp(24px, 2.1vw, 34px); }
+.page-menu #main #content.menu-sheet .tier-hero .item-alt { grid-area: alt; align-self: start; margin-top: 6px; font-size: clamp(15px, 1.15vw, 18px); }
+.page-menu #main #content.menu-sheet .tier-hero .item-alt::after { content: ' »'; color: #e3cf5f; font-family: var(--sheet-head); font-weight: 900; }
+.page-menu #main #content.menu-sheet .tier-hero .item-photo { grid-area: photo; height: clamp(120px, 10.5vw, 158px); }
+.page-menu #main #content.menu-sheet .stamp-best {
+  position: absolute; z-index: 2; left: 52%; top: 50%; translate: -50% -10%; rotate: -14deg;
+  width: 58px; height: 58px; border-radius: 50%; background: var(--sheet-orange); color: #fff;
+  display: grid; place-content: center; text-align: center; font: 900 11px/1 var(--sheet-head); text-transform: uppercase;
+}
+/* Shared size prices with yellow checker either side, as printed. */
+.page-menu #main .size-bar {
+  display: flex; align-items: flex-end; gap: 10px; margin: 16px -30px 12px; padding: 0 30px;
+  background:
+    conic-gradient(#e7d36a 25%, #0000 0 50%, #e7d36a 0 75%, #0000 0) 0 calc(100% - 4px) / 18px 18px repeat-x,
+    #fff;
+  background-size: 18px 18px; background-position: 0 70%; background-repeat: repeat-x;
+}
+.page-menu #main .size-price { display: grid; padding: 2px 6px 0; background: #fff; }
+.page-menu #main .size-price:first-child { padding-left: 0; }
+.page-menu #main .size-price small { font: 700 12px/1.2 var(--sheet-head); color: var(--sheet-ink); text-transform: uppercase; }
+.page-menu #main .size-price strong { font: 800 clamp(26px, 2.3vw, 34px)/1 var(--sheet-head); color: var(--sheet-red); }
+.page-menu #main .size-slash { align-self: center; padding: 6px 2px 0; background: #fff; font: 300 36px/1 var(--sheet-head); color: var(--sheet-ink); }
+.page-menu #main .size-bar > :last-child { padding-right: 8px; }
+.page-menu #main .sheet-minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.page-menu #main #content.menu-sheet .tier-small { display: flex; flex-direction: column; }
+.page-menu #main #content.menu-sheet .tier-small .item-body { order: 1; }
+.page-menu #main #content.menu-sheet .tier-small .item-photo { order: 2; height: clamp(70px, 6.6vw, 100px); margin-top: 8px; }
+.page-menu #main #content.menu-sheet .tier-small h3 { font: 800 clamp(12px, 1vw, 15px)/1.1 var(--sheet-head); color: var(--sheet-red); text-transform: uppercase; }
+.page-menu.locale-zh #main #content.menu-sheet .tier-small h3 { font-family: var(--sheet-han); }
+.page-menu #main #content.menu-sheet .tier-small .item-alt { font: 700 11px/1.3 var(--sheet-han); margin-top: 2px; }
+.page-menu.locale-zh #main #content.menu-sheet .tier-small .item-alt { font: 700 10px/1.2 var(--sheet-head); }
+
+/* Sauces, drink upgrade, EXTRAS and DRINKS on the cream panel */
+.page-menu #main .sheet-cream { flex: 1; margin-top: 26px; padding: 18px 22px 26px; background: var(--sheet-cream); }
+.page-menu #main .sauce-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.page-menu #main .sauce-row li { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.page-menu #main .sauce-row img { width: 32px; height: 32px; flex: none; border-radius: 50%; box-shadow: 0 1px 3px #0003; }
+.page-menu #main .sauce-row span { display: grid; min-width: 0; }
+.page-menu #main .sauce-row b { font: 700 10.5px/1.15 var(--sheet-head); color: var(--sheet-red); }
+.page-menu #main .sauce-row small { font: 600 10px/1.2 var(--sheet-han); color: var(--sheet-red); }
+.page-menu #main .drink-upgrade { margin: 14px 0 16px; text-align: center; font: 800 12px/1.4 var(--sheet-head); color: var(--sheet-red); text-transform: uppercase; }
+.page-menu.locale-zh #main .drink-upgrade { font-family: var(--sheet-han); font-size: 14px; }
+.page-menu #main .sheet-extras-drinks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; margin: 0 -22px; }
+.page-menu #main .sheet-extras-drinks .menu-section-heading { margin: 0 0 14px; padding: 5px 22px; }
+.page-menu #main .sheet-extras .menu-section-heading { background: var(--sheet-orange); }
+.page-menu #main .sheet-drinks .menu-section-heading { background: var(--sheet-red); }
+.page-menu #main .sheet-extras-drinks .menu-section-heading h2 { padding: 0; background: none; clip-path: none; font-style: italic; font-size: 17px; }
+.page-menu #main .sheet-extras-drinks .menu-section-heading p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.page-menu #main .sheet-extra-grid, .page-menu #main .sheet-drink-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; padding: 0 16px 0 22px; }
+.page-menu #main .sheet-drink-grid { padding: 0 22px 0 16px; }
+.page-menu #main #content.menu-sheet .tier-extra {
+  row-gap: 0; display: grid; grid-template-columns: minmax(56px, 1fr) minmax(0, 46%); grid-template-areas: "title title" "photo alt" "photo price"; column-gap: 4px;
+}
+.page-menu #main #content.menu-sheet .tier-extra :is(.item-body, .product-meta) { display: contents; }
+.page-menu #main #content.menu-sheet .tier-extra h3 { grid-area: title; font: 800 12px/1.15 var(--sheet-head); color: var(--sheet-orange); text-transform: uppercase; margin-bottom: 4px; }
+.page-menu.locale-zh #main #content.menu-sheet .tier-extra h3 { font-family: var(--sheet-han); font-size: 14px; }
+.page-menu #main #content.menu-sheet .tier-extra .item-photo { grid-area: photo; height: 64px; }
+.page-menu #main #content.menu-sheet .tier-extra .item-alt { grid-area: alt; align-self: end; justify-self: end; text-align: right; font: 700 10px/1.2 var(--sheet-han); }
+.page-menu #main #content.menu-sheet .tier-extra .price-wrap { grid-area: price; justify-self: end; border-top: 1px solid var(--sheet-orange); padding-top: 2px; }
+.page-menu #main #content.menu-sheet .tier-extra .item-prices { display: grid; gap: 1px; }
+.page-menu #main #content.menu-sheet .tier-extra .item-prices > div { display: flex; align-items: baseline; justify-content: flex-end; gap: 3px; }
+.page-menu #main #content.menu-sheet .tier-extra .item-prices dt { font: 700 9px/1 var(--sheet-head); color: var(--sheet-ink); }
+.page-menu #main #content.menu-sheet .tier-extra .item-prices dd { font-size: 15px; }
+.page-menu #main #content.menu-sheet .tier-drink {
+  row-gap: 0; display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-areas: "photo title" "photo alt" "photo price"; column-gap: 6px; align-items: start;
+}
+.page-menu #main #content.menu-sheet .tier-drink :is(.item-body, .product-meta) { display: contents; }
+.page-menu #main #content.menu-sheet .tier-drink .item-photo { grid-area: photo; height: 66px; }
+.page-menu #main #content.menu-sheet .tier-drink h3 { grid-area: title; font: 800 11px/1.1 var(--sheet-head); color: var(--sheet-red); text-transform: uppercase; }
+.page-menu.locale-zh #main #content.menu-sheet .tier-drink h3 { font-family: var(--sheet-han); font-size: 13px; }
+.page-menu #main #content.menu-sheet .tier-drink .item-alt { grid-area: alt; font: 600 10px/1.2 var(--sheet-han); }
+.page-menu #main #content.menu-sheet .tier-drink .price-wrap { grid-area: price; margin-top: 4px; background: #fff; padding: 2px 8px; justify-self: start; }
+.page-menu #main #content.menu-sheet .tier-drink .item-prices dd { font-size: 14px; }
+
+/* Under the sheet: the phone line and the original PDF. */
+.page-menu #main .menu-sheet-foot { margin: 34px auto 90px; display: grid; justify-items: center; gap: 12px; text-align: center; }
+.page-menu #main .menu-sheet-foot p { margin: 0; padding: 0; background: none; font: 600 17px/1.5 var(--sheet-head); color: var(--sheet-ink); }
+.page-menu.locale-zh #main .menu-sheet-foot p { font-family: var(--sheet-han); }
+.page-menu #main .menu-sheet-foot a:not(.menu-pdf) { color: var(--sheet-red); }
+.page-menu #main .menu-sheet-foot .menu-pdf { display: inline-flex; gap: 8px; align-items: center; padding: 12px 22px; border-radius: 999px; background: var(--sheet-red); color: #fff; font: 800 16px/1.2 var(--sheet-head); text-decoration: none; }
+.page-menu.locale-zh #main .menu-sheet-foot .menu-pdf { font-family: var(--sheet-han); }
+.page-menu #main .menu-sheet-foot .menu-pdf:hover { background: var(--sheet-red-deep); }
+
+/* =================== Tablet: two columns, the right column runs full width below =================== */
+@media (max-width: 1199px) {
+  .page-menu #main .sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page-menu #main .sheet-col-c { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #f1e3d8; }
+  .page-menu #main .sheet-col-c .sheet-flavours { padding-bottom: 10px; }
+  .page-menu #main .sheet-col-c .sheet-rule { display: none; }
+  .page-menu #main .sheet-col-c .sheet-flavours + .sheet-flavours { padding-top: 30px; border-left: 1px solid #f1e3d8; }
+  .page-menu #main .sheet-cream { grid-column: 1 / -1; }
+  .page-menu #main .sheet-extras-drinks { margin: 0 -22px; }
+}
+
+/* =================== Phone: one column, printed reading order =================== */
+@media (max-width: 760px) {
+  .page-menu #main #content.menu-sheet { padding: 20px 0 0; }
+  .page-menu #main .sheet { grid-template-columns: minmax(0, 1fr); border-radius: 0; }
+  .page-menu #main .sheet-col-c { display: flex; }
+  .page-menu #main .sheet-col-c .sheet-flavours + .sheet-flavours { border-left: 0; }
+  .page-menu #main .sheet-col-c .sheet-rule { display: block; }
+  .page-menu #main :is(.sheet-fried, .sheet-features, .sheet-value, .sheet-combos, .sheet-singles, .sheet-flavours) { padding-inline: 18px; }
+  .page-menu #main .sheet-note { padding-inline: 18px; }
+  .page-menu #main #content.menu-sheet .tier-fried h3 { font-size: 30px; padding-right: 80px; }
+  .page-menu #main #content.menu-sheet .tier-fried .item-photo { height: 170px; }
+  .page-menu #main #content.menu-sheet .tier-fried .item-prices dd { font-size: 22px; }
+  .page-menu #main #content.menu-sheet .stamp-must { font-size: 12px; }
+  .page-menu #main #content.menu-sheet .tier-feature h3 { font-size: 26px; }
+  .page-menu #main #content.menu-sheet .tier-feature .item-description { font-size: 15px; padding-left: 14px; }
+  .page-menu #main #content.menu-sheet .tier-feature .item-alt-description { padding-left: 14px; font-size: 12px; }
+  .page-menu #main #content.menu-sheet .tier-feature .price-wrap { padding-left: 14px; }
+  .page-menu #main #content.menu-sheet .tier-feature .item-photo { height: 130px; }
+  .page-menu #main #content.menu-sheet :is(.tier-feature, .tier-value) .item-prices dd { font-size: 22px; padding: 6px 14px 5px; }
+  .page-menu #main .sheet-title { font-size: 26px; }
+  .page-menu #main #content.menu-sheet .tier-value h3 { font-size: 16px; }
+  .page-menu #main #content.menu-sheet .tier-value .item-photo { height: 110px; }
+  .page-menu #main #content.menu-sheet .tier-value .price-wrap { margin-top: 6px; justify-self: start; }
+  .page-menu #main #content.menu-sheet .tier-angus { margin-inline: -18px; }
+  .page-menu #main #content.menu-sheet .tier-angus::after { padding-left: 18px; font-size: 32px; }
+  .page-menu #main #content.menu-sheet .tier-angus .item-photo { height: 150px; margin-left: 12px; }
+  .page-menu #main #content.menu-sheet .tier-angus h3 { font-size: 17px; padding-right: 18px; }
+  .page-menu #main #content.menu-sheet .tier-angus .item-description { font-size: 13px; padding-right: 18px; }
+  .page-menu #main #content.menu-sheet .tier-angus .item-alt-description { padding-right: 96px; font-size: 11px; }
+  .page-menu #main #content.menu-sheet .tier-angus .price-wrap { padding-right: 18px; }
+  .page-menu #main #content.menu-sheet .tier-angus .item-prices dd { font-size: 28px; }
+  .page-menu #main #content.menu-sheet .tier-angus .only-bubble { left: auto; right: 6px; top: 4px; }
+  .page-menu #main .sheet-combo-grid { gap: 16px 10px; }
+  .page-menu #main #content.menu-sheet .tier-combo .item-photo { height: 96px; margin-right: 40px; }
+  .page-menu #main #content.menu-sheet .only-bubble, .page-menu #main #content.menu-sheet .tier-combo .only-bubble { width: 56px; height: 56px; }
+  .page-menu #main #content.menu-sheet .tier-combo .only-bubble { top: 10px; }
+  .page-menu #main #content.menu-sheet .only-label { font-size: 8px; max-width: 48px; }
+  .page-menu #main #content.menu-sheet .only-price { font-size: 12px; }
+  .page-menu #main #content.menu-sheet .tier-combo h3 { font-size: 11px; }
+  .page-menu #main #content.menu-sheet .tier-combo .item-description { font-size: 11px; }
+  .page-menu #main #content.menu-sheet .tier-combo .item-alt-description { font-size: 10px; }
+  .page-menu #main #content.menu-sheet .tier-combo .item-prices dd { font-size: 16px; }
+  .page-menu #main #content.menu-sheet .tier-hero h3 { font-size: 24px; }
+  .page-menu #main #content.menu-sheet .tier-hero .item-photo { height: 110px; }
+  .page-menu #main .size-bar { margin-inline: -18px; padding-inline: 18px; }
+  .page-menu #main .size-price strong { font-size: 26px; }
+  .page-menu #main .sheet-minis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+  .page-menu #main #content.menu-sheet .tier-small .item-photo { height: 84px; }
+  .page-menu #main .sheet-cream { padding-inline: 18px; }
+  .page-menu #main .sauce-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .page-menu #main .sheet-extras-drinks { grid-template-columns: minmax(0, 1fr); margin: 0 -18px; }
+  .page-menu #main .sheet-extras-drinks .menu-section-heading { padding-inline: 18px; }
+  .page-menu #main .sheet-drinks { margin-top: 18px; }
+  .page-menu #main .sheet-extra-grid, .page-menu #main .sheet-drink-grid { padding: 0 18px; }
+  .page-menu #main #content.menu-sheet .tier-extra h3, .page-menu #main #content.menu-sheet .tier-drink h3 { font-size: 13px; }
+  .page-menu #main #content.menu-sheet .tier-extra .item-photo { height: 64px; }
+  .page-menu #main #content.menu-sheet .tier-drink .item-photo { height: 64px; }
+  .page-menu #main .menu-sheet-foot p { font-size: 15px; }
+}
+
+/* Phone layouts for the wider printed blocks. */
+@media (max-width: 760px) {
+  .page-menu #main #content.menu-sheet .tier-fried { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "alt" "photo" "prices" "desc"; grid-template-rows: auto; }
+  .page-menu #main #content.menu-sheet .tier-fried h3 { max-width: calc(100% - 92px); }
+  .page-menu #main #content.menu-sheet .tier-fried .item-photo { grid-row: auto; height: 190px; margin-top: 8px; }
+  .page-menu #main #content.menu-sheet .tier-fried .price-wrap { margin-top: 10px; }
+  .page-menu #main #content.menu-sheet .tier-fried .item-prices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .page-menu #main #content.menu-sheet .tier-fried .item-prices > div { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .page-menu #main #content.menu-sheet .tier-fried .item-prices dt { min-width: 0; font-size: 15px; }
+  .page-menu #main #content.menu-sheet .tier-fried .item-prices dd { font-size: 20px; padding: 5px 8px 4px; }
+  .page-menu #main #content.menu-sheet .tier-fried .item-description { margin-top: 10px; }
+  .page-menu #main #content.menu-sheet .stamp-must { top: 16px; right: 0; font-size: 11px; padding: 6px 10px 5px; }
+
+  .page-menu #main #content.menu-sheet .tier-angus {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title title" "alt alt" "desc desc" "photo photo" "band price";
+    grid-template-rows: auto; margin: 4px -18px 22px;
+  }
+  .page-menu #main #content.menu-sheet .tier-angus::before { grid-area: auto; grid-row: 5; grid-column: 1 / -1; }
+  .page-menu #main #content.menu-sheet .tier-angus::after { content: none; }
+  .page-menu #main #content.menu-sheet .tier-angus h3 { padding: 0 18px; }
+  .page-menu #main #content.menu-sheet .tier-angus .item-description { padding: 6px 18px 8px; }
+  .page-menu #main #content.menu-sheet .tier-angus .item-photo { grid-area: photo; grid-row: auto; height: 160px; margin: 0 18px; justify-self: stretch; }
+  .page-menu #main #content.menu-sheet .tier-angus .item-alt-description { grid-area: band; max-width: none; padding: 12px 10px 12px 18px; }
+  .page-menu #main #content.menu-sheet .tier-angus .price-wrap { grid-area: price; padding-right: 18px; }
+  .page-menu #main #content.menu-sheet .tier-angus .only-bubble { grid-area: auto; left: auto; right: 22px; top: auto; bottom: 64px; }
+
+  .page-menu #main #content.menu-sheet .tier-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .page-menu #main #content.menu-sheet .tier-hero h3 { font-size: 21px; }
+  .page-menu #main #content.menu-sheet .stamp-best { left: auto; right: 0; top: auto; bottom: 0; translate: none; width: 48px; height: 48px; font-size: 9.5px; }
+}
+
+/* Long alternate-language lines wrap between words, not inside them. */
+.page-menu #main #content.menu-sheet :is(.item-alt, .item-alt-description) { overflow-wrap: break-word; word-break: normal; hyphens: none; }
+.page-menu.locale-zh #main #content.menu-sheet .tier-angus .item-alt-description { font: 700 11px/1.35 var(--sheet-head); }
+/* Chinese page: the English line is longer, so extras stack name · English · photo with price. */
+.page-menu.locale-zh #main #content.menu-sheet .tier-extra { grid-template-columns: minmax(58px, 1fr) auto; grid-template-areas: "title title" "alt alt" "photo price"; }
+.page-menu.locale-zh #main #content.menu-sheet .tier-extra .item-alt { justify-self: start; text-align: left; font: 700 9.5px/1.2 var(--sheet-head); margin-bottom: 4px; }
+.page-menu.locale-zh #main #content.menu-sheet .tier-extra .price-wrap { align-self: end; }
+/* Category links land each section just under the sticky header and category bar. */
+.page-menu #main #content.menu-sheet .menu-section { scroll-margin-top: 60px; } /* plus the html scroll-padding-top */
